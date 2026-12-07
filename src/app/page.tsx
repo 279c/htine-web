@@ -436,8 +436,6 @@ export default function Home() {
 
   const text = {
     ht: {
-      flash: "FLASH ENFO",
-      flashDescription: "Rete konekte ak HTIME pou dènye enfòmasyon sou Ayiti ak sou mond lan.",
       headline: "GWO TIT JOUNEN AN",
       headlineSubtitle: "Enfòmasyon ki enpòtan pou ou",
       loadingNews: "Ap chaje dènye nouvèl yo...",
@@ -498,7 +496,6 @@ export default function Home() {
     },
     fr: {
       flash: "INFO FLASH",
-      flashDescription: "Restez connecté à HTIME pour les dernières informations sur Haïti et le monde.",
       headline: "À LA UNE DU JOUR",
       headlineSubtitle: "Les informations importantes pour vous",
       loadingNews: "Chargement des dernières actualités...",
@@ -559,7 +556,6 @@ export default function Home() {
     },
     en: {
       flash: "BREAKING",
-      flashDescription: "Stay connected with HTIME for the latest information about Haiti and the world.",
       headline: "TODAY'S HEADLINES",
       headlineSubtitle: "Important information for you",
       loadingNews: "Loading the latest news...",
@@ -837,26 +833,7 @@ export default function Home() {
         </div>
       </header>
 
-      {/* FLASH ENFO */}
-      <section className="mx-auto max-w-7xl px-5 pt-6">
-        <Link
-          href="/tout-nouvel"
-          className="flex flex-col gap-3 border border-red-700 sm:flex-row sm:items-stretch sm:gap-0"
-        >
-          <div className="flex shrink-0 items-center justify-center gap-2 bg-red-700 px-5 py-4 text-white">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-            <span className="text-sm font-black tracking-wider">{text.flash}</span>
-          </div>
-          <div className="flex min-w-0 items-center justify-between gap-3 px-4 py-3">
-            <p className="text-sm font-bold leading-6 text-neutral-800">
-              {text.flashDescription}
-            </p>
-            <span className="shrink-0 text-lg font-black text-red-700">→</span>
-          </div>
-        </Link>
-      </section>
-
-      {/* GWO NOUVÈL: GWO ATIK AGOCH, LÒT NOUVÈL ADWAT */}
+{/* GWO NOUVÈL: GWO ATIK AGOCH, LÒT NOUVÈL ADWAT */}
       <section className="mx-auto max-w-7xl px-5 py-12">
         <SectionTitle title={text.headline} subtitle={text.headlineSubtitle} />
 
