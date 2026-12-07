@@ -1,7 +1,9 @@
+﻿
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type IconName =
@@ -10,6 +12,22 @@ type IconName =
   | "mail" | "users" | "settings" | "home"
   | "logout" | "arrow" | "search" | "bell" | "plus"
   | "eye";
+
+type Article = {
+  id: string;
+  title: string;
+  category: string | null;
+  status: string | null;
+  created_at: string;
+  image_url: string | null;
+};
+
+type DashboardCounts = {
+  articles: number;
+  videos: number;
+  messages: number;
+  users: number;
+};
 
 function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
   const common = {
@@ -125,11 +143,15 @@ const menuGroups: {
   },
 ];
 
-const statistics: { label: string; icon: IconName }[] = [
-  { label: "Atik ak Nouvèl", icon: "newspaper" },
-  { label: "Videyo", icon: "video" },
-  { label: "Mesaj", icon: "mail" },
-  { label: "Itilizatè", icon: "users" },
+const statistics: {
+  label: string;
+  icon: IconName;
+  key: keyof DashboardCounts;
+}[] = [
+  { label: "Atik ak Nouvèl", icon: "newspaper", key: "articles" },
+  { label: "Videyo", icon: "video", key: "videos" },
+  { label: "Mesaj", icon: "mail", key: "messages" },
+  { label: "Itilizatè", icon: "users", key: "users" },
 ];
 
 const quickActions: {
@@ -143,11 +165,305 @@ const quickActions: {
   { label: "Jesyon Itilizatè", icon: "users", href: "/admin/itilizate" },
 ];
 
+const initialCounts: DashboardCounts = {
+  articles: 0,
+  videos: 0,
+  messages: 0,
+  users: 0,
+};
+
+function formatDate(date: string) {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Dat pa disponib";
+  }
+
+  return new Intl.DateTimeFormat("ht-HT", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsedDate);
+}
+
 export default function DashboardContent() {
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [counts, setCounts] = useState<DashboardCounts>(initialCounts);
+  const [countsLoading, setCountsLoading] = useState(true);
+  const [latestArticles, setLatestArticles] = useState<Article[]>([]);
+  const [articlesLoading, setArticlesLoading] = useState(true);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [adminName, setAdminName] = useState("Admin");
+  const [adminRole, setAdminRole] = useState("Administratè");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
+  // Chaje estatistik, dènye atik yo ak enfòmasyon administratè a.
+  useEffect(() => {
+    let active = true;
+
+    async function loadDashboard() {
+      const supabase = createClient();
+
+      try {
+        const [
+          articlesResult,
+          videosResult,
+          messagesResult,
+          usersResult,
+          latestResult,
+          userResult,
+        ] = await Promise.all([
+          supabase.from("articles").select("*", { count: "exact", head: true }),
+          supabase.from("videos").select("*", { count: "exact", head: true }),
+          supabase.from("messages").select("*", { count: "exact", head: true }),
+          supabase.from("profiles").select("*", { count: "exact", head: true }),
+          supabase
+            .from("articles")
+            .select("id, title, category, status, created_at, image_url")
+            .order("created_at", { ascending: false })
+            .limit(4),
+          supabase.auth.getUser(),
+        ]);
+
+        if (!active) return;
+
+        setCounts({
+          articles: articlesResult.count ?? 0,
+          videos: videosResult.count ?? 0,
+          messages: messagesResult.count ?? 0,
+          users: usersResult.count ?? 0,
+        });
+
+        if (articlesResult.error) {
+          console.error("Erè estatistik atik yo:", articlesResult.error);
+        }
+
+        if (videosResult.error) {
+          console.error("Erè estatistik videyo yo:", videosResult.error);
+        }
+
+        if (messagesResult.error) {
+          console.error("Erè estatistik mesaj yo:", messagesResult.error);
+        }
+
+        if (usersResult.error) {
+          console.error("Erè estatistik itilizatè yo:", usersResult.error);
+        }
+
+        if (latestResult.error) {
+          console.error("Erè lè n ap chaje dènye atik yo:", latestResult.error);
+        }
+
+        setLatestArticles((latestResult.data ?? []) as Article[]);
+
+        if (userResult.error) {
+          console.error("Erè lè n ap verifye sesyon an:", userResult.error);
+        }
+
+        const user = userResult.data.user;
+
+        if (user) {
+          const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          if (profileError) {
+            console.error(
+              "Erè lè n ap chèche wòl administratè a:",
+              JSON.stringify(profileError, null, 2)
+            );
+          }
+
+          if (!active) return;
+
+          const metadata = user.user_metadata || {};
+
+          const roleLabels: Record<string, string> = {
+            super_admin: "Super Admin",
+            admin: "Administratè",
+            editor: "Editè",
+            journalist: "Jounalis",
+          };
+
+          const role = profile?.role || "admin";
+
+          setAdminRole(roleLabels[role] || role);
+
+          setAdminName(
+            metadata.full_name ||
+              metadata.name ||
+              user.email?.split("@")[0] ||
+              "Admin"
+          );
+
+          setAvatarUrl(
+            metadata.avatar_url ||
+              metadata.picture ||
+              null
+          );
+        }
+      } catch (error) {
+        console.error("Erè lè Dashboard la ap chaje:", error);
+      } finally {
+        if (active) {
+          setCountsLoading(false);
+          setArticlesLoading(false);
+        }
+      }
+    }
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Konte mesaj ki gen estati "Nouvo" epi suiv chanjman yo an tan reyèl.
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    async function loadUnreadMessages() {
+      const { count, error } = await supabase
+        .from("messages")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "Nouvo");
+
+      if (!active) return;
+
+      if (error) {
+        console.error(
+          "Erè lè n ap konte nouvo mesaj yo:",
+          JSON.stringify(error, null, 2)
+        );
+        return;
+      }
+
+      setUnreadMessages(count ?? 0);
+    }
+
+    loadUnreadMessages();
+
+    const channel = supabase
+      .channel("dashboard-unread-messages")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "messages",
+        },
+        () => {
+          loadUnreadMessages();
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          loadUnreadMessages();
+        }
+      });
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  // Chèche nan dènye atik ki parèt sou Dashboard la.
+  const filteredArticles = latestArticles.filter((article) => {
+    const query = searchQuery.trim().toLowerCase();
+
+    if (!query) return true;
+
+    return (
+      article.title.toLowerCase().includes(query) ||
+      (article.category || "").toLowerCase().includes(query) ||
+      (article.status || "").toLowerCase().includes(query)
+    );
+  });
+
+  async function handlePhotoChange(
+    event: ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Tanpri chwazi yon fichye imaj.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Foto a pa dwe depase 5 MB.");
+      return;
+    }
+
+    setUploadingPhoto(true);
+
+    try {
+      const supabase = createClient();
+
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error("Ou dwe konekte pou mete foto pwofil ou.");
+      }
+
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `profile-photos/${userData.user.id}/${Date.now()}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("htime-media")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabase.storage
+        .from("htime-media")
+        .getPublicUrl(filePath);
+
+      const newAvatarUrl = publicUrlData.publicUrl;
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: newAvatarUrl })
+        .eq("id", userData.user.id);
+
+      if (updateError) throw updateError;
+
+      setAvatarUrl(newAvatarUrl);
+      alert("Foto pwofil ou anrejistre avèk siksè.");
+    } catch (error) {
+      console.error("Profile photo upload error:", error);
+      alert(
+        error instanceof Error
+          ? `Nou pa kapab mete foto a: ${error.message}`
+          : "Nou pa kapab mete foto a. Eseye ankò."
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function handleLogout() {
+    if (loading) return;
+
     setLoading(true);
 
     try {
@@ -157,34 +473,50 @@ export default function DashboardContent() {
       if (error) throw error;
 
       window.location.href = "/admin";
-    } catch {
+    } catch (error) {
+      console.error("Erè lè n ap dekonekte:", error);
       alert("Nou pa kapab dekonekte kounye a. Eseye ankò.");
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f7f8] text-gray-950">
-      <div className="min-h-screen lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-
-        {/* SIDEBAR */}
-        <aside className="z-40 flex flex-col border-r border-gray-200 bg-white lg:sticky lg:top-0 lg:h-screen">
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-5">
-            <Link href="/admin/dashboard" onClick={() => setMenuOpen(false)}>
-              <div className="flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-700 text-2xl font-black text-white">
-                  H
-                </div>
-                <div>
-                  <h1 className="text-2xl font-black tracking-tight text-gray-950">
-                    HTIME
-                  </h1>
-                  <p className="text-[9px] font-extrabold tracking-widest text-gray-600">
-                    KONEKTE AK AYITI
-                  </p>
-                </div>
+    <main className="flex h-screen min-h-0 flex-col overflow-hidden bg-[#f7f7f8] text-gray-950 lg:flex-row">
+      {/* SIDEBAR */}
+      <aside className="z-40 flex shrink-0 flex-col border-b border-gray-200 bg-white lg:h-full lg:w-[240px] lg:border-b-0 lg:border-r">
+        {/* LOGO AK BOUTON MOBIL */}
+        <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3 py-4 sm:px-5">
+          <Link
+            href="/admin/dashboard"
+            onClick={() => setMenuOpen(false)}
+            className="shrink-0"
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-700 text-2xl font-black text-white">
+                H
               </div>
-            </Link>
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-gray-950">
+                  HTIME
+                </h1>
+                <p className="text-[9px] font-extrabold tracking-widest text-gray-600">
+                  KONEKTE AK AYITI
+                </p>
+              </div>
+            </div>
+          </Link>
+
+          {/* BOUTON DEKONEKTE MOBIL LA TOUJOU VIZIB */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loading}
+              className="flex items-center gap-1.5 rounded-lg bg-red-700 px-2.5 py-2.5 text-xs font-extrabold text-white transition hover:bg-red-800 disabled:cursor-wait disabled:opacity-60 sm:px-3 lg:hidden"
+            >
+              <Icon name="logout" size={17} />
+              <span>{loading ? "TANN..." : "Dekonekte"}</span>
+            </button>
 
             <button
               type="button"
@@ -193,130 +525,202 @@ export default function DashboardContent() {
               aria-label="Ouvri oswa fèmen meni"
               aria-expanded={menuOpen}
             >
-              <span className="text-xl">{menuOpen ? "✕" : "☰"}</span>
+              <span className="text-xl">{menuOpen ? "×" : "☰"}</span>
             </button>
           </div>
+        </div>
 
-          <nav className={`${menuOpen ? "block" : "hidden"} flex-1 space-y-5 overflow-y-auto px-3 py-5 lg:block`}>
+        {/* NAVIGATION */}
+        <nav
+          className={`${
+            menuOpen ? "flex" : "hidden"
+          } min-h-0 flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-3 py-5 lg:flex`}
+        >
+          <Link
+            href="/admin/dashboard"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-3 rounded-xl bg-red-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-800"
+          >
+            <Icon name="home" />
+            Dashboard
+          </Link>
+
+          {menuGroups.map((group) => (
+            <div key={group.title}>
+              <p className="mb-2 px-3 text-[11px] font-extrabold uppercase tracking-widest text-red-700">
+                {group.title}
+              </p>
+
+              <div className="space-y-1">
+                {group.items.map((item) => (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-red-50 hover:text-red-700"
+                  >
+                    <span className="text-red-700">
+                      <Icon name={item.icon} />
+                    </span>
+                    {item.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* BOUTON DEKONEKTE POU ÒDINATÈ */}
+        <div className="hidden shrink-0 border-t border-gray-200 bg-white p-4 lg:block">
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loading}
+            className="flex w-full items-center gap-3 rounded-xl border border-red-200 px-4 py-3 text-sm font-extrabold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+          >
+            <Icon name="logout" />
+            {loading ? "TANN..." : "Dekonekte"}
+          </button>
+        </div>
+      </aside>
+
+      {/* KONTNI PRINCIPAL */}
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-30 flex min-h-[76px] shrink-0 items-center justify-between gap-4 border-b border-gray-200 bg-white px-5 py-3 shadow-sm lg:px-8">
+          <div className="hidden sm:block">
+            <p className="text-xs font-bold text-gray-500">
+              Espas administrasyon
+            </p>
+            <h2 className="text-lg font-black text-gray-950">
+              Dashboard HTIME
+            </h2>
+          </div>
+
+          <div className="flex flex-1 items-center gap-3 sm:max-w-md">
+            <div className="flex w-full items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5">
+              <span className="text-gray-500">
+                <Icon name="search" size={19} />
+              </span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Chèche nan dènye atik yo..."
+                aria-label="Chèche nan dènye atik yo"
+                className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-500"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="text-xs font-bold text-red-700 hover:text-red-900"
+                  aria-label="Efase rechèch la"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* NOTIFIKASYON NOUVO MESAJ */}
             <Link
-              href="/admin/dashboard"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 rounded-xl bg-red-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-800"
+              href="/admin/mesaj"
+              title={`${unreadMessages} nouvo mesaj ki poko li`}
+              aria-label={`${unreadMessages} nouvo mesaj ki poko li`}
+              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-red-700 transition hover:bg-red-50"
             >
-              <Icon name="home" />
-              Dashboard
+              <Icon name="bell" size={22} />
+
+              {unreadMessages > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-[21px] min-w-[21px] items-center justify-center rounded-full border-2 border-white bg-red-700 px-1 text-[10px] font-black leading-none text-white">
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
+                </span>
+              )}
             </Link>
 
-            {menuGroups.map((group) => (
-              <div key={group.title}>
-                <p className="mb-2 px-3 text-[11px] font-extrabold uppercase tracking-widest text-red-700">
-                  {group.title}
-                </p>
-
-                <div className="space-y-1">
-                  {group.items.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-red-50 hover:text-red-700"
-                    >
-                      <span className="text-red-700">
-                        <Icon name={item.icon} />
-                      </span>
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          <div className={`${menuOpen ? "block" : "hidden"} border-t border-gray-200 bg-white p-4 lg:block`}>
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loading}
-              className="flex w-full items-center gap-3 rounded-xl border border-red-200 px-4 py-3 text-sm font-extrabold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
-            >
-              <Icon name="logout" />
-              {loading ? "TANN..." : "Dekonekte"}
-            </button>
-          </div>
-        </aside>
-
-        {/* KONTNI PRINCIPAL */}
-        <section className="min-w-0">
-
-          {/* HEADER */}
-          <header className="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-4 border-b border-gray-200 bg-white px-5 py-3 shadow-sm lg:px-8">
-            <div className="hidden sm:block">
-              <p className="text-xs font-bold text-gray-500">
-                Espas administrasyon
-              </p>
-              <h2 className="text-lg font-black text-gray-950">
-                Dashboard HTIME
-              </h2>
-            </div>
-
-            <div className="flex flex-1 items-center gap-3 sm:max-w-md">
-              <div className="flex w-full items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5">
-                <span className="text-gray-500">
-                  <Icon name="search" size={19} />
-                </span>
-                <input
-                  type="search"
-                  placeholder="Rechèch..."
-                  aria-label="Rechèch"
-                  className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-full text-red-700 hover:bg-red-50">
-                <Icon name="bell" size={22} />
-              </div>
-
-              <div className="flex items-center gap-2 border-l border-gray-200 pl-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white">
-                  A
-                </div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-extrabold text-gray-950">Admin</p>
-                  <p className="text-[11px] font-semibold text-gray-500">Administratè</p>
-                </div>
-              </div>
-
-              <Link
-                href="/"
-                title="Gade sit la"
-                className="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-50 md:inline-flex md:items-center md:gap-2"
+            {/* FOTO PWOFIL ADMINISTRATÈ A */}
+            <div className="flex items-center gap-2 border-l border-gray-200 pl-3">
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={uploadingPhoto}
+                title="Klike pou mete oswa chanje foto pwofil"
+                aria-label="Mete oswa chanje foto pwofil"
+                className="group relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-red-200 bg-red-700 text-sm font-black text-white transition hover:border-red-500 disabled:cursor-wait"
               >
-                Gade sit la
-                <Icon name="arrow" size={15} />
-              </Link>
-            </div>
-          </header>
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt="Foto pwofil administratè"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span>
+                    {(adminName.trim().charAt(0) || "A").toUpperCase()}
+                  </span>
+                )}
 
-          <div className="mx-auto max-w-7xl space-y-7 px-5 py-7 lg:px-8 lg:py-8">
+                <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
+                  {uploadingPhoto ? (
+                    <span className="text-[9px] font-bold">...</span>
+                  ) : (
+                    <Icon name="plus" size={19} />
+                  )}
+                </span>
+              </button>
 
-            {/* BYENVENI */}
-            <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex items-center gap-4">
-                <span className="text-4xl" aria-hidden="true">👋</span>
-                <div>
-                  <h3 className="text-2xl font-black tracking-tight text-gray-950 sm:text-3xl">
-                    Byenvini sou Dashboard la!
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-gray-600">
-                    Jere kontni HTIME ou fasilman.
-                  </p>
-                </div>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handlePhotoChange}
+              />
+
+              <div className="hidden sm:block">
+                <p className="text-sm font-extrabold text-gray-950">
+                  {adminName}
+                </p>
+                <p className="text-[11px] font-semibold text-gray-500">
+                  {adminRole}
+                </p>
               </div>
-            </section>
+            </div>
 
-            {/* ESTATISTIK */}
+            <Link
+              href="/"
+              title="Gade sit la"
+              className="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-50 md:inline-flex md:items-center md:gap-2"
+            >
+              Gade sit la
+              <Icon name="arrow" size={15} />
+            </Link>
+          </div>
+        </header>
+
+        {/* BYENVENI A RETE FIKS */}
+        <div className="shrink-0 border-b border-gray-200 bg-[#f7f7f8] px-5 pb-5 pt-5 lg:px-8">
+          <div className="mx-auto max-w-7xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
+                <Icon name="home" size={25} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-black tracking-tight text-gray-950 sm:text-3xl">
+                  Byenvini sou Dashboard la!
+                </h3>
+                <p className="mt-1 text-sm font-semibold text-gray-600">
+                  Jere kontni HTIME ou fasilman.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* SEKSYON SA A SÈL KI DEFILE */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto max-w-7xl space-y-7 px-5 py-7 lg:px-8 lg:py-8">
             <section>
               <div className="mb-4">
                 <h3 className="text-lg font-black text-gray-950">
@@ -337,7 +741,9 @@ export default function DashboardContent() {
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-700">
                         <Icon name={item.icon} size={24} />
                       </div>
-                      <span className="text-2xl font-black text-red-700">—</span>
+                      <span className="text-2xl font-black text-red-700">
+                        {countsLoading ? "..." : counts[item.key]}
+                      </span>
                     </div>
                     <p className="mt-4 text-sm font-extrabold text-gray-800">
                       {item.label}
@@ -347,9 +753,7 @@ export default function DashboardContent() {
               </div>
             </section>
 
-            {/* JESYON KONTNI AK DENYE ATIK */}
             <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_1fr]">
-
               <div>
                 <div className="mb-4">
                   <h3 className="text-lg font-black text-gray-950">
@@ -398,30 +802,88 @@ export default function DashboardContent() {
                   </Link>
                 </div>
 
-                <div className="flex min-h-[125px] items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
-                    <Icon name="newspaper" size={30} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-extrabold text-gray-900">
-                      Atik ou yo ap parèt isit la
-                    </p>
-                    <p className="mt-1 text-xs font-semibold leading-5 text-gray-500">
-                      Ou kapab ale nan seksyon Atik ak Nouvèl pou jere piblikasyon yo.
-                    </p>
-                    <Link
-                      href="/admin/atik"
-                      className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-red-700 hover:underline"
-                    >
-                      Ale nan atik yo
-                      <Icon name="arrow" size={13} />
-                    </Link>
-                  </div>
+                <div className="space-y-3">
+                  {articlesLoading ? (
+                    <div className="rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm">
+                      <p className="text-sm font-semibold text-gray-500">
+                        N ap chaje dènye atik yo...
+                      </p>
+                    </div>
+                  ) : filteredArticles.length > 0 ? (
+                    filteredArticles.map((article) => (
+                      <div
+                        key={article.id}
+                        className="flex gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm"
+                      >
+                        <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-red-50">
+                          {article.image_url ? (
+                            <img
+                              src={article.image_url}
+                              alt={article.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-red-700">
+                              <Icon name="newspaper" size={28} />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm font-extrabold text-gray-900">
+                            {article.title}
+                          </p>
+                          <p className="mt-1 text-xs font-semibold text-gray-500">
+                            {article.category || "AYITI"} ·{" "}
+                            {formatDate(article.created_at)}
+                          </p>
+                          <span
+                            className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold ${
+                              article.status === "published"
+                                ? "bg-green-50 text-green-700"
+                                : "bg-orange-50 text-orange-700"
+                            }`}
+                          >
+                            {article.status === "published"
+                              ? "Pibliye"
+                              : "Bouyon"}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="flex min-h-[125px] items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
+                        <Icon name="newspaper" size={30} />
+                      </div>
+                      <div>
+                        <p className="text-sm font-extrabold text-gray-900">
+                          {searchQuery
+                            ? "Pa gen atik ki koresponn ak rechèch la."
+                            : "Atik ou yo ap parèt isit la"}
+                        </p>
+                        <p className="mt-1 text-xs font-semibold leading-5 text-gray-500">
+                          {searchQuery
+                            ? "Eseye yon lòt mo pou chèche."
+                            : "Ou kapab ale nan seksyon Atik ak Nouvèl pou jere piblikasyon yo."}
+                        </p>
+                        {!searchQuery && (
+                          <Link
+                            href="/admin/atik"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-red-700 hover:underline"
+                          >
+                            Ale nan atik yo
+                            <Icon name="arrow" size={13} />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
 
-            {/* FOOTER */}
             <footer className="border-t border-gray-200 py-6 text-center">
               <p className="text-xs font-bold text-gray-500">
                 HTIME © 2026 — Konekte Ak Ayiti
@@ -431,8 +893,8 @@ export default function DashboardContent() {
               </p>
             </footer>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }
