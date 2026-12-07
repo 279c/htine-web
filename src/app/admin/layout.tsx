@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -78,18 +78,18 @@ const menuGroups: {
   {
     title: "KONTNI",
     items: [
-      { name: "Atik ak NouvÃ¨l", icon: "newspaper", href: "/admin/atik" },
-      { name: "EntÃ¨vyou", icon: "mic", href: "/admin/entervyou" },
+      { name: "Atik ak Nouvèl", icon: "newspaper", href: "/admin/atik" },
+      { name: "Entèvyou", icon: "mic", href: "/admin/entervyou" },
       { name: "Videyo", icon: "video", href: "/admin/videyo" },
       { name: "Emisyon", icon: "tv", href: "/admin/emisyon" },
-      { name: "DokimantÃ¨", icon: "film", href: "/admin/dokimante" },
+      { name: "Dokimantè", icon: "film", href: "/admin/dokimante" },
     ],
   },
   {
     title: "KATEGORI",
     items: [
       { name: "Kilti", icon: "palette", href: "/admin/kilti" },
-      { name: "EspÃ²", icon: "football", href: "/admin/espo" },
+      { name: "Espò", icon: "football", href: "/admin/espo" },
       { name: "Edikasyon", icon: "graduation", href: "/admin/edikasyon" },
       { name: "Touris", icon: "palm", href: "/admin/touris" },
     ],
@@ -98,8 +98,8 @@ const menuGroups: {
     title: "ADMINISTRASYON",
     items: [
       { name: "Mesaj", icon: "mail", href: "/admin/mesaj" },
-      { name: "ItilizatÃ¨", icon: "users", href: "/admin/itilizate" },
-      { name: "ParamÃ¨t", icon: "settings", href: "/admin/paramet" },
+      { name: "Itilizatè", icon: "users", href: "/admin/itilizate" },
+      { name: "Paramèt", icon: "settings", href: "/admin/paramet" },
     ],
   },
 ];
@@ -128,7 +128,7 @@ export default function AdminLayout({
       if (error) throw error;
       window.location.href = "/admin";
     } catch {
-      alert("Nou pa kapab dekonekte kounye a. Eseye ankÃ².");
+      alert("Nou pa kapab dekonekte kounye a. Eseye ankò.");
       setLoggingOut(false);
     }
   }
@@ -153,7 +153,7 @@ export default function AdminLayout({
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               className="rounded-lg border border-gray-200 p-2 text-red-700 lg:hidden"
-              aria-label="Ouvri oswa fÃ¨men meni"
+              aria-label="Ouvri oswa fèmen meni"
             >
               <Icon name={menuOpen ? "close" : "menu"} />
             </button>
@@ -231,8 +231,8 @@ export default function AdminLayout({
                 <Icon name="search" className="h-4 w-4 text-red-700" />
                 <input
                   type="search"
-                  placeholder="RechÃ¨ch..."
-                  aria-label="RechÃ¨ch"
+                  placeholder="Rechèch..."
+                  aria-label="Rechèch"
                   className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-500"
                 />
               </div>
@@ -246,7 +246,7 @@ export default function AdminLayout({
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white">A</div>
                 <div className="hidden sm:block">
                   <p className="text-sm font-extrabold text-gray-950">Admin</p>
-                  <p className="text-[11px] font-semibold text-gray-500">AdministratÃ¨</p>
+                  <p className="text-[11px] font-semibold text-gray-500">Administratè</p>
                 </div>
               </div>
               <Link
@@ -264,8 +264,8 @@ export default function AdminLayout({
           </div>
 
           <footer className="shrink-0 border-t border-gray-200 px-5 py-4 text-center">
-            <p className="text-xs font-bold text-gray-500">HTIME Â© 2026 â€” Konekte Ak Ayiti</p>
-            <p className="mt-1 text-xs font-semibold text-red-700">FÃ²me, EnfÃ²me epi Enspire</p>
+            <p className="text-xs font-bold text-gray-500">HTIME © 2026 — Konekte Ak Ayiti</p>
+            <p className="mt-1 text-xs font-semibold text-red-700">Fòme, Enfòme epi Enspire</p>
           </footer>
         </section>
       </div>
