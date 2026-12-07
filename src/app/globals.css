@@ -65,3 +65,28 @@ html.dark .border-neutral-300,
 html.dark .border-neutral-100 {
   border-color: #404040 !important;
 }
+/* KOREKSYON HEADER AK MENI MOBIL HTIME */
+html.dark header.sticky {
+  background-color: rgba(23, 23, 23, 0.97) !important;
+  border-color: #404040 !important;
+}
+
+html.dark header.sticky nav {
+  border-color: #404040 !important;
+}
+
+html.dark header.sticky button {
+  color: #f5f5f5;
+}
+
+html.dark header.sticky button:hover {
+  background-color: #262626;
+}
+
+html.dark header.sticky a {
+  color: #f5f5f5;
+}
+
+html.dark header.sticky a:hover {
+  color: #ef4444;
+}

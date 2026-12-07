@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import Link from "next/link";
@@ -27,12 +27,12 @@ type NewsArticle = {
 
 const navigation = [
   { key: "news", name: "AKTYALITE", href: "/tout-nouvel" },
-  { key: "interviews", name: "ENTÈVYOU", href: "/entervyou" },
+  { key: "interviews", name: "ENTÃˆVYOU", href: "/entervyou" },
   { key: "videos", name: "VIDEYO", href: "/videyo" },
   { key: "shows", name: "EMISYON", href: "/emisyon" },
-  { key: "documentaries", name: "DOKIMANTÈ", href: "/dokimante" },
+  { key: "documentaries", name: "DOKIMANTÃˆ", href: "/dokimante" },
   { key: "culture", name: "KILTI", href: "/kilti" },
-  { key: "sports", name: "ESPÒ", href: "/espo" },
+  { key: "sports", name: "ESPÃ’", href: "/espo" },
   { key: "education", name: "EDIKASYON", href: "/edikasyon" },
   { key: "tourism", name: "TOURIS", href: "/touris" },
   { key: "sources", name: "SOUS-HTIME", href: "/sous-htime" },
@@ -42,22 +42,22 @@ const navigation = [
 const videos = [
   {
     id: "video-1",
-    title: "Gwo rankont ak pèsonalite ayisyen",
-    type: "ENTÈVYOU",
+    title: "Gwo rankont ak pÃ¨sonalite ayisyen",
+    type: "ENTÃˆVYOU",
     image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200",
     href: "/entervyou",
   },
   {
     id: "video-2",
-    title: "Dekouvèt ak istwa peyi nou",
-    type: "DOKIMANTÈ",
+    title: "DekouvÃ¨t ak istwa peyi nou",
+    type: "DOKIMANTÃˆ",
     image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900",
     href: "/dokimante",
   },
   {
     id: "video-3",
-    title: "Repòtaj espesyal HTIME",
-    type: "REPÒTAJ",
+    title: "RepÃ²taj espesyal HTIME",
+    type: "REPÃ’TAJ",
     image: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=900",
     href: "/videyo",
   },
@@ -66,25 +66,25 @@ const videos = [
 const interviews = [
   {
     id: "interview-1",
-    title: "Dekouvri istwa ak vizyon pèsonalite ayisyen yo",
-    guest: "Pèsonalite ayisyen",
+    title: "Dekouvri istwa ak vizyon pÃ¨sonalite ayisyen yo",
+    guest: "PÃ¨sonalite ayisyen",
     image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=900",
   },
   {
     id: "interview-2",
-    title: "Pawòl, eksperyans ak refleksyon",
+    title: "PawÃ²l, eksperyans ak refleksyon",
     guest: "Envite HTIME",
     image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900",
   },
   {
     id: "interview-3",
-    title: "Yon konvèsasyon sou lavni Ayiti",
+    title: "Yon konvÃ¨sasyon sou lavni Ayiti",
     guest: "Envite espesyal",
     image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900",
   },
   {
     id: "interview-4",
-    title: "Pwojè ak inisyativ k ap fè diferans",
+    title: "PwojÃ¨ ak inisyativ k ap fÃ¨ diferans",
     guest: "Envite HTIME",
     image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=900",
   },
@@ -94,19 +94,19 @@ const documentaries = [
   {
     id: "documentary-1",
     title: "Ayiti: istwa, memwa ak idantite",
-    description: "Yon vwayaj nan istwa, kilti ak patrimwàn peyi nou.",
+    description: "Yon vwayaj nan istwa, kilti ak patrimwÃ n peyi nou.",
     image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900",
   },
   {
     id: "documentary-2",
-    title: "Dekouvri richès natirèl Ayiti",
-    description: "Dekouvri peyizaj, lanati ak bèl kote peyi nou genyen.",
+    title: "Dekouvri richÃ¨s natirÃ¨l Ayiti",
+    description: "Dekouvri peyizaj, lanati ak bÃ¨l kote peyi nou genyen.",
     image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900",
   },
   {
     id: "documentary-3",
     title: "Kilti ak tradisyon ayisyen",
-    description: "Yon dekouvèt sou tradisyon ak richès kiltirèl nou.",
+    description: "Yon dekouvÃ¨t sou tradisyon ak richÃ¨s kiltirÃ¨l nou.",
     image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900",
   },
 ];
@@ -115,28 +115,28 @@ const categories = [
   {
     id: "kilti",
     name: "Kilti",
-    description: "Mizik, atizay, tradisyon ak patrimwàn.",
+    description: "Mizik, atizay, tradisyon ak patrimwÃ n.",
     image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=900",
     href: "/kilti",
   },
   {
     id: "espo",
-    name: "Espò",
-    description: "Nouvèl espòtif ak pèfòmans atlèt nou yo.",
+    name: "EspÃ²",
+    description: "NouvÃ¨l espÃ²tif ak pÃ¨fÃ²mans atlÃ¨t nou yo.",
     image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=900",
     href: "/espo",
   },
   {
     id: "edikasyon",
     name: "Edikasyon",
-    description: "Konesans, fòmasyon ak opòtinite.",
+    description: "Konesans, fÃ²masyon ak opÃ²tinite.",
     image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900",
     href: "/edikasyon",
   },
   {
     id: "touris",
     name: "Touris",
-    description: "Dekouvri bèl kote ak richès Ayiti.",
+    description: "Dekouvri bÃ¨l kote ak richÃ¨s Ayiti.",
     image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=900",
     href: "/touris",
   },
@@ -146,19 +146,19 @@ const sourceStories = [
   {
     id: "source-1",
     title: "Analiz ak gwo dosye sou Ayiti",
-    description: "Dekouvri analiz, ankèt ak piblikasyon espesyal HTIME.",
+    description: "Dekouvri analiz, ankÃ¨t ak piblikasyon espesyal HTIME.",
     image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=900",
   },
   {
     id: "source-2",
     title: "Konprann reyalite peyi a",
-    description: "Enfòmasyon ak refleksyon sou sijè ki enpòtan yo.",
+    description: "EnfÃ²masyon ak refleksyon sou sijÃ¨ ki enpÃ²tan yo.",
     image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900",
   },
   {
     id: "source-3",
     title: "Dosye espesyal HTIME",
-    description: "Piblikasyon espesyal pou fòme, enfòme epi enspire.",
+    description: "Piblikasyon espesyal pou fÃ²me, enfÃ²me epi enspire.",
     image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900",
   },
 ];
@@ -282,7 +282,7 @@ function NewsCard({
           className="mt-4 inline-flex items-center gap-2 text-xs font-black tracking-wider text-red-700 hover:text-red-900"
         >
           {language === "fr" ? "LIRE LA SUITE" : language === "en" ? "READ MORE" : "LI PLIS"}
-          <span>→</span>
+          <span>â†’</span>
         </Link>
       </div>
     </article>
@@ -367,7 +367,7 @@ function FeatureStory({
           href={href}
           className="mt-7 inline-flex w-fit items-center gap-3 bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800"
         >
-          {button} <span className="text-base">→</span>
+          {button} <span className="text-base">â†’</span>
         </Link>
       </div>
     </article>
@@ -406,7 +406,7 @@ export default function Home() {
           .limit(20);
 
         if (error) {
-          console.error("Erè chajman nouvèl HTIME:", error);
+          console.error("ErÃ¨ chajman nouvÃ¨l HTIME:", error);
           return;
         }
 
@@ -414,7 +414,7 @@ export default function Home() {
           setNewsArticles((data || []) as NewsArticle[]);
         }
       } catch (error) {
-        console.error("Pwoblèm koneksyon ak Supabase:", error);
+        console.error("PwoblÃ¨m koneksyon ak Supabase:", error);
       } finally {
         if (!cancelled) setNewsLoading(false);
       }
@@ -437,125 +437,125 @@ export default function Home() {
   const text = {
     ht: {
       flash: "FLASH ENFO",
-      flashDescription: "Rete konekte ak HTIME pou dènye enfòmasyon sou Ayiti ak sou mond lan.",
+      flashDescription: "Rete konekte ak HTIME pou dÃ¨nye enfÃ²masyon sou Ayiti ak sou mond lan.",
       headline: "GWO TIT JOUNEN AN",
-      headlineSubtitle: "Enfòmasyon ki enpòtan pou ou",
-      loadingNews: "Ap chaje dènye nouvèl yo...",
+      headlineSubtitle: "EnfÃ²masyon ki enpÃ²tan pou ou",
+      loadingNews: "Ap chaje dÃ¨nye nouvÃ¨l yo...",
       welcome: "Byenveni sou HTIME",
-      welcomeDescription: "Nouvèl ki pi resan yo ap parèt isit la lè ekip HTIME la pibliye yo.",
-      fullArticle: "LI ATIK KONPLÈ A",
-      latestNews: "DÈNYE NOUVÈL YO",
+      welcomeDescription: "NouvÃ¨l ki pi resan yo ap parÃ¨t isit la lÃ¨ ekip HTIME la pibliye yo.",
+      fullArticle: "LI ATIK KONPLÃˆ A",
+      latestNews: "DÃˆNYE NOUVÃˆL YO",
       latestNewsSubtitle: "Rete konekte ak sa k ap pase",
-      loading: "Ap chaje nouvèl yo...",
+      loading: "Ap chaje nouvÃ¨l yo...",
       noNews: "Pa gen atik ki pibliye pou kounye a.",
-      allNews: "TOUT NOUVÈL YO",
+      allNews: "TOUT NOUVÃˆL YO",
       videos: "HTIME VIDEYO",
       videosSubtitle: "Gade, dekouvri epi aprann",
       watch: "GADE",
       allVideos: "TOUT VIDEYO YO",
-      latestInterviews: "DÈNYE ENTÈVYOU",
-      interviewsSubtitle: "Pawòl, eksperyans ak refleksyon pèsonalite nou yo",
-      specialInterview: "ENTÈVYOU",
+      latestInterviews: "DÃˆNYE ENTÃˆVYOU",
+      interviewsSubtitle: "PawÃ²l, eksperyans ak refleksyon pÃ¨sonalite nou yo",
+      specialInterview: "ENTÃˆVYOU",
       appointment: "RANDEVOU AK HTIME",
-      interviewDescription: "Dekouvri lide, eksperyans, temwayaj ak pwojè moun k ap fè diferans nan sosyete a.",
-      watchInterviews: "GADE ENTÈVYOU YO",
-      documentaries: "DÈNYE DOKIMANTÈ",
-      documentariesSubtitle: "Istwa, dekouvèt ak patrimwàn pou tout jenerasyon",
-      documentaryHTIME: "DOKIMANTÈ HTIME",
-      allDocumentaries: "TOUT DOKIMANTÈ YO",
+      interviewDescription: "Dekouvri lide, eksperyans, temwayaj ak pwojÃ¨ moun k ap fÃ¨ diferans nan sosyete a.",
+      watchInterviews: "GADE ENTÃˆVYOU YO",
+      documentaries: "DÃˆNYE DOKIMANTÃˆ",
+      documentariesSubtitle: "Istwa, dekouvÃ¨t ak patrimwÃ n pou tout jenerasyon",
+      documentaryHTIME: "DOKIMANTÃˆ HTIME",
+      allDocumentaries: "TOUT DOKIMANTÃˆ YO",
       shows: "EMISYON HTIME",
       showsSubtitle: "Randevou ou ak pwogram HTIME yo",
       watchShow: "GADE EMISYON AN",
       allShows: "TOUT EMISYON YO",
       culture: "KILTI",
-      sports: "ESPÒ",
+      sports: "ESPÃ’",
       education: "EDIKASYON",
       tourism: "TOURIS",
       sources: "SOUS-HTIME",
       discoverMore: "DEKOUVRI PLIS",
-      allCulture: "TOUT NOUVÈL KILTI YO",
-      allSports: "TOUT NOUVÈL ESPÒ YO",
-      allEducation: "TOUT NOUVÈL EDIKASYON YO",
+      allCulture: "TOUT NOUVÃˆL KILTI YO",
+      allSports: "TOUT NOUVÃˆL ESPÃ’ YO",
+      allEducation: "TOUT NOUVÃˆL EDIKASYON YO",
       allTourism: "TOUT DESTINASYON YO",
       allSources: "TOUT PIBLIKASYON YO",
       discoverHaiti: "DEKOUVRI PLIS SOU AYITI",
-      discoverSubtitle: "Kilti, espò, edikasyon ak touris",
+      discoverSubtitle: "Kilti, espÃ², edikasyon ak touris",
       welcomeHTIME: "BYENVINI SOUS-HTIME",
-      presentation: "HTIME se yon platfòm medya dijital ki la pou fòme, enfòme epi enspire. Nou konekte Ayiti ak dyaspora a atravè nouvèl, entèvyou, repòtaj, kilti, edikasyon, espò ak touris.",
+      presentation: "HTIME se yon platfÃ²m medya dijital ki la pou fÃ²me, enfÃ²me epi enspire. Nou konekte Ayiti ak dyaspora a atravÃ¨ nouvÃ¨l, entÃ¨vyou, repÃ²taj, kilti, edikasyon, espÃ² ak touris.",
       footerSections: "SEKSYON NOU YO",
       footerLanguage: "LANG",
       footerContact: "KONTAK",
-      privacy: "RÈGLEMAN SOU VI PRIVE",
+      privacy: "RÃˆGLEMAN SOU VI PRIVE",
       terms: "KONDISYON ITILIZASYON",
       haiti: "AYITI",
-      copyright: "Tout dwa rezève.",
+      copyright: "Tout dwa rezÃ¨ve.",
       showTitle: "Dekouvri pwogram ak emisyon HTIME yo",
-      showDescription: "Rete konekte ak emisyon ki pote enfòmasyon, konesans ak bèl konvèsasyon pou tout moun.",
-      cultureDescription: "Mizik, atizay, tradisyon ak patrimwàn.",
-      sportsDescription: "Nouvèl espòtif ak pèfòmans atlèt nou yo.",
-      educationDescription: "Konesans, fòmasyon ak opòtinite.",
-      tourismDescription: "Dekouvri bèl kote ak richès Ayiti.",
+      showDescription: "Rete konekte ak emisyon ki pote enfÃ²masyon, konesans ak bÃ¨l konvÃ¨sasyon pou tout moun.",
+      cultureDescription: "Mizik, atizay, tradisyon ak patrimwÃ n.",
+      sportsDescription: "NouvÃ¨l espÃ²tif ak pÃ¨fÃ²mans atlÃ¨t nou yo.",
+      educationDescription: "Konesans, fÃ²masyon ak opÃ²tinite.",
+      tourismDescription: "Dekouvri bÃ¨l kote ak richÃ¨s Ayiti.",
     },
     fr: {
       flash: "INFO FLASH",
-      flashDescription: "Restez connecté à HTIME pour les dernières informations sur Haïti et le monde.",
-      headline: "À LA UNE DU JOUR",
+      flashDescription: "Restez connectÃ© Ã  HTIME pour les derniÃ¨res informations sur HaÃ¯ti et le monde.",
+      headline: "Ã€ LA UNE DU JOUR",
       headlineSubtitle: "Les informations importantes pour vous",
-      loadingNews: "Chargement des dernières actualités...",
+      loadingNews: "Chargement des derniÃ¨res actualitÃ©s...",
       welcome: "Bienvenue sur HTIME",
-      welcomeDescription: "Les nouvelles les plus récentes apparaîtront ici lorsque l'équipe HTIME les publiera.",
+      welcomeDescription: "Les nouvelles les plus rÃ©centes apparaÃ®tront ici lorsque l'Ã©quipe HTIME les publiera.",
       fullArticle: "LIRE L'ARTICLE COMPLET",
-      latestNews: "DERNIÈRES ACTUALITÉS",
-      latestNewsSubtitle: "Restez connecté à l'actualité",
-      loading: "Chargement des actualités...",
-      noNews: "Aucun article publié pour le moment.",
-      allNews: "TOUTES LES ACTUALITÉS",
-      videos: "HTIME VIDÉOS",
-      videosSubtitle: "Regardez, découvrez et apprenez",
+      latestNews: "DERNIÃˆRES ACTUALITÃ‰S",
+      latestNewsSubtitle: "Restez connectÃ© Ã  l'actualitÃ©",
+      loading: "Chargement des actualitÃ©s...",
+      noNews: "Aucun article publiÃ© pour le moment.",
+      allNews: "TOUTES LES ACTUALITÃ‰S",
+      videos: "HTIME VIDÃ‰OS",
+      videosSubtitle: "Regardez, dÃ©couvrez et apprenez",
       watch: "REGARDER",
-      allVideos: "TOUTES LES VIDÉOS",
-      latestInterviews: "DERNIÈRES INTERVIEWS",
-      interviewsSubtitle: "Paroles, expériences et réflexions de nos personnalités",
+      allVideos: "TOUTES LES VIDÃ‰OS",
+      latestInterviews: "DERNIÃˆRES INTERVIEWS",
+      interviewsSubtitle: "Paroles, expÃ©riences et rÃ©flexions de nos personnalitÃ©s",
       specialInterview: "INTERVIEW",
       appointment: "RENDEZ-VOUS AVEC HTIME",
-      interviewDescription: "Découvrez les idées, les expériences, les témoignages et les projets des personnes qui font la différence dans la société.",
+      interviewDescription: "DÃ©couvrez les idÃ©es, les expÃ©riences, les tÃ©moignages et les projets des personnes qui font la diffÃ©rence dans la sociÃ©tÃ©.",
       watchInterviews: "REGARDER LES INTERVIEWS",
       documentaries: "DERNIERS DOCUMENTAIRES",
-      documentariesSubtitle: "Histoire, découvertes et patrimoine pour toutes les générations",
+      documentariesSubtitle: "Histoire, dÃ©couvertes et patrimoine pour toutes les gÃ©nÃ©rations",
       documentaryHTIME: "DOCUMENTAIRE HTIME",
       allDocumentaries: "TOUS LES DOCUMENTAIRES",
-      shows: "ÉMISSIONS HTIME",
+      shows: "Ã‰MISSIONS HTIME",
       showsSubtitle: "Vos rendez-vous avec les programmes HTIME",
-      watchShow: "REGARDER L'ÉMISSION",
-      allShows: "TOUTES LES ÉMISSIONS",
+      watchShow: "REGARDER L'Ã‰MISSION",
+      allShows: "TOUTES LES Ã‰MISSIONS",
       culture: "CULTURE",
       sports: "SPORTS",
-      education: "ÉDUCATION",
+      education: "Ã‰DUCATION",
       tourism: "TOURISME",
       sources: "SOUS-HTIME",
-      discoverMore: "DÉCOUVRIR",
-      allCulture: "TOUTES LES ACTUALITÉS CULTURELLES",
-      allSports: "TOUTES LES ACTUALITÉS SPORTIVES",
-      allEducation: "TOUTES LES ACTUALITÉS ÉDUCATIVES",
+      discoverMore: "DÃ‰COUVRIR",
+      allCulture: "TOUTES LES ACTUALITÃ‰S CULTURELLES",
+      allSports: "TOUTES LES ACTUALITÃ‰S SPORTIVES",
+      allEducation: "TOUTES LES ACTUALITÃ‰S Ã‰DUCATIVES",
       allTourism: "TOUTES LES DESTINATIONS",
       allSources: "TOUTES LES PUBLICATIONS",
-      discoverHaiti: "DÉCOUVRIR HAÏTI",
-      discoverSubtitle: "Culture, sports, éducation et tourisme",
+      discoverHaiti: "DÃ‰COUVRIR HAÃTI",
+      discoverSubtitle: "Culture, sports, Ã©ducation et tourisme",
       welcomeHTIME: "BIENVENUE SUR HTIME",
-      presentation: "HTIME est une plateforme médiatique numérique qui vise à former, informer et inspirer. Nous connectons Haïti et sa diaspora à travers l'actualité, les interviews, les reportages, la culture, l'éducation, le sport et le tourisme.",
+      presentation: "HTIME est une plateforme mÃ©diatique numÃ©rique qui vise Ã  former, informer et inspirer. Nous connectons HaÃ¯ti et sa diaspora Ã  travers l'actualitÃ©, les interviews, les reportages, la culture, l'Ã©ducation, le sport et le tourisme.",
       footerSections: "NOS RUBRIQUES",
       footerLanguage: "LANGUES",
       footerContact: "CONTACT",
-      privacy: "POLITIQUE DE CONFIDENTIALITÉ",
+      privacy: "POLITIQUE DE CONFIDENTIALITÃ‰",
       terms: "CONDITIONS D'UTILISATION",
-      haiti: "HAÏTI",
-      copyright: "Tous droits réservés.",
-      showTitle: "Découvrez les programmes et émissions HTIME",
-      showDescription: "Restez connectés aux émissions qui apportent information, connaissances et conversations enrichissantes.",
+      haiti: "HAÃTI",
+      copyright: "Tous droits rÃ©servÃ©s.",
+      showTitle: "DÃ©couvrez les programmes et Ã©missions HTIME",
+      showDescription: "Restez connectÃ©s aux Ã©missions qui apportent information, connaissances et conversations enrichissantes.",
       cultureDescription: "Musique, art, traditions et patrimoine.",
-      sportsDescription: "Actualités sportives et performances de nos athlètes.",
-      educationDescription: "Connaissances, formation et opportunités.",
-      tourismDescription: "Découvrez les beaux endroits et les richesses d'Haïti.",
+      sportsDescription: "ActualitÃ©s sportives et performances de nos athlÃ¨tes.",
+      educationDescription: "Connaissances, formation et opportunitÃ©s.",
+      tourismDescription: "DÃ©couvrez les beaux endroits et les richesses d'HaÃ¯ti.",
     },
     en: {
       flash: "BREAKING",
@@ -632,7 +632,7 @@ export default function Home() {
 
     return {
       culture: match("kilti").slice(0, 4),
-      sports: match("espò").slice(0, 4),
+      sports: match("espÃ²").slice(0, 4),
       education: match("edikasyon").slice(0, 4),
       tourism: match("touris").slice(0, 4),
     };
@@ -640,16 +640,16 @@ export default function Home() {
 
   const categoryFallback = {
     ht: {
-      culture: "Mizik, atizay, tradisyon ak patrimwàn ayisyen.",
-      sports: "Nouvèl espòtif ak pèfòmans atlèt nou yo.",
-      education: "Konesans, fòmasyon ak opòtinite pou tout jenerasyon.",
-      tourism: "Dekouvri bèl kote ak richès natirèl Ayiti.",
+      culture: "Mizik, atizay, tradisyon ak patrimwÃ n ayisyen.",
+      sports: "NouvÃ¨l espÃ²tif ak pÃ¨fÃ²mans atlÃ¨t nou yo.",
+      education: "Konesans, fÃ²masyon ak opÃ²tinite pou tout jenerasyon.",
+      tourism: "Dekouvri bÃ¨l kote ak richÃ¨s natirÃ¨l Ayiti.",
     },
     fr: {
-      culture: "Musique, art, traditions et patrimoine haïtien.",
-      sports: "Actualités sportives et performances de nos athlètes.",
-      education: "Connaissances, formation et opportunités pour tous.",
-      tourism: "Découvrez les beaux endroits et les richesses naturelles d'Haïti.",
+      culture: "Musique, art, traditions et patrimoine haÃ¯tien.",
+      sports: "ActualitÃ©s sportives et performances de nos athlÃ¨tes.",
+      education: "Connaissances, formation et opportunitÃ©s pour tous.",
+      tourism: "DÃ©couvrez les beaux endroits et les richesses naturelles d'HaÃ¯ti.",
     },
     en: {
       culture: "Haitian music, art, traditions and heritage.",
@@ -693,12 +693,12 @@ export default function Home() {
   ];
 
   return (
-    <main id="akèy" className="min-h-screen overflow-x-hidden bg-white text-neutral-900">
-      {/* BAR ENFÒMASYON */}
+    <main id="akÃ¨y" className="min-h-screen overflow-x-hidden bg-white text-neutral-900">
+      {/* BAR ENFÃ’MASYON */}
       <div className="bg-neutral-950 px-4 py-2 text-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 text-xs sm:flex-row">
           <p className="font-medium">
-            HTIME — {t.mission}
+            HTIME â€” {t.mission}
           </p>
           <div className="flex items-center gap-3 font-semibold text-neutral-300">
             <span>{dateTime?.date || text.haiti}</span>
@@ -747,8 +747,8 @@ export default function Home() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label="Chanje mòd afichaj"
-                title={theme === "light" ? "Aktive mòd nwa" : "Aktive mòd klè"}
+                aria-label="Chanje mÃ²d afichaj"
+                title={theme === "light" ? "Aktive mÃ²d nwa" : "Aktive mÃ²d klÃ¨"}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-red-700 transition hover:bg-red-50"
               >
                 <svg
@@ -772,18 +772,18 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? "Fèmen meni navigasyon an" : "Louvri meni navigasyon an"}
+              aria-label={menuOpen ? "FÃ¨men meni navigasyon an" : "Louvri meni navigasyon an"}
               aria-expanded={menuOpen}
               aria-controls="navigation-principale"
               className="flex h-11 w-11 items-center justify-center rounded-md border border-neutral-300 text-2xl font-bold text-neutral-800 transition hover:border-red-700 hover:text-red-700 md:hidden"
             >
-              {menuOpen ? "×" : "☰"}
+              {menuOpen ? "Ã—" : "â˜°"}
             </button>
           </div>
 
           <nav
             id="navigation-principale"
-            className={`${menuOpen ? "flex" : "hidden"} flex-col gap-4 border-t border-neutral-100 py-4 text-xs font-black tracking-wide md:flex md:flex-row md:flex-wrap md:items-center md:gap-x-6`}
+            className={`${menuOpen ? "flex" : "hidden"} max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain flex-col gap-4 border-t border-neutral-100 py-4 text-xs font-black tracking-wide md:max-h-none md:overflow-visible md:flex md:flex-row md:flex-wrap md:items-center md:gap-x-6`}
           >
             {translatedNavigation.map((item) => (
               <Link
@@ -812,8 +812,8 @@ export default function Home() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label="Chanje mòd afichaj"
-                title={theme === "light" ? "Aktive mòd nwa" : "Aktive mòd klè"}
+                aria-label="Chanje mÃ²d afichaj"
+                title={theme === "light" ? "Aktive mÃ²d nwa" : "Aktive mÃ²d klÃ¨"}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-red-700 transition hover:bg-red-50"
               >
                 <svg
@@ -851,12 +851,12 @@ export default function Home() {
             <p className="text-sm font-bold leading-6 text-neutral-800">
               {text.flashDescription}
             </p>
-            <span className="shrink-0 text-lg font-black text-red-700">→</span>
+            <span className="shrink-0 text-lg font-black text-red-700">â†’</span>
           </div>
         </Link>
       </section>
 
-      {/* GWO NOUVÈL: GWO ATIK AGOCH, LÒT NOUVÈL ADWAT */}
+      {/* GWO NOUVÃˆL: GWO ATIK AGOCH, LÃ’T NOUVÃˆL ADWAT */}
       <section className="mx-auto max-w-7xl px-5 py-12">
         <SectionTitle title={text.headline} subtitle={text.headlineSubtitle} />
 
@@ -903,7 +903,7 @@ export default function Home() {
                   href={`/atik/${featuredArticle.slug}`}
                   className="mt-6 inline-flex items-center gap-3 bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800"
                 >
-                  {text.fullArticle} <span className="text-base">→</span>
+                  {text.fullArticle} <span className="text-base">â†’</span>
                 </Link>
               </div>
             </article>
@@ -923,7 +923,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* DÈNYE NOUVÈL: DE KOLÒN */}
+      {/* DÃˆNYE NOUVÃˆL: DE KOLÃ’N */}
       <section id="aktyalite" className="scroll-mt-28 bg-neutral-50 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.latestNews} subtitle={text.latestNewsSubtitle} />
@@ -947,13 +947,13 @@ export default function Home() {
               href="/tout-nouvel"
               className="inline-flex items-center gap-3 bg-red-700 px-7 py-3 text-xs font-black text-white transition hover:bg-red-800"
             >
-              {text.allNews} <span>→</span>
+              {text.allNews} <span>â†’</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* HTIME VIDEYO: YON GWO VIDEYO AGOCH, LÒT YO ADWAT */}
+      {/* HTIME VIDEYO: YON GWO VIDEYO AGOCH, LÃ’T YO ADWAT */}
       <section id="videyo" className="scroll-mt-28 bg-neutral-950 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.videos} subtitle={text.videosSubtitle} light />
@@ -968,7 +968,7 @@ export default function Home() {
                 />
                 <span className="absolute inset-0 flex items-center justify-center">
                   <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-700 text-2xl text-white shadow-xl transition group-hover:scale-110">
-                    ▶
+                    â–¶
                   </span>
                 </span>
               </div>
@@ -988,14 +988,14 @@ export default function Home() {
                       alt={video.title}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                    <span className="absolute inset-0 flex items-center justify-center text-xl text-white">▶</span>
+                    <span className="absolute inset-0 flex items-center justify-center text-xl text-white">â–¶</span>
                   </div>
                   <div>
                     <p className="text-[10px] font-black tracking-wider text-red-400">{video.type}</p>
                     <h3 className="mt-2 line-clamp-3 font-serif text-base font-bold text-white transition group-hover:text-red-400 sm:text-lg">
                       {video.title}
                     </h3>
-                    <span className="mt-3 inline-block text-xs font-bold text-neutral-400">{text.watch} →</span>
+                    <span className="mt-3 inline-block text-xs font-bold text-neutral-400">{text.watch} â†’</span>
                   </div>
                 </Link>
               ))}
@@ -1004,13 +1004,13 @@ export default function Home() {
 
           <div className="mt-9">
             <Link href="/videyo" className="inline-block border border-white px-6 py-3 text-xs font-black text-white transition hover:bg-white hover:text-neutral-950">
-              {text.allVideos} →
+              {text.allVideos} â†’
             </Link>
           </div>
         </div>
       </section>
 
-      {/* ENTÈVYOU: PLIZYÈ KAT */}
+      {/* ENTÃˆVYOU: PLIZYÃˆ KAT */}
       <section id="entervyou" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
         <SectionTitle title={text.latestInterviews} subtitle={text.interviewsSubtitle} />
 
@@ -1033,7 +1033,7 @@ export default function Home() {
                   <h3 className="mt-2 line-clamp-3 font-serif text-lg font-bold leading-snug text-neutral-900 transition group-hover:text-red-700">
                     {interview.title}
                   </h3>
-                  <span className="mt-4 inline-block text-xs font-black text-red-700">{text.watch} →</span>
+                  <span className="mt-4 inline-block text-xs font-black text-red-700">{text.watch} â†’</span>
                 </div>
               </article>
             </Link>
@@ -1042,12 +1042,12 @@ export default function Home() {
 
         <div className="mt-8 text-center">
           <Link href="/entervyou" className="inline-block bg-red-700 px-7 py-3 text-xs font-black text-white transition hover:bg-red-800">
-            {text.watchInterviews} →
+            {text.watchInterviews} â†’
           </Link>
         </div>
       </section>
 
-      {/* DOKIMANTÈ: PLIZYÈ KAT */}
+      {/* DOKIMANTÃˆ: PLIZYÃˆ KAT */}
       <section id="dokimante" className="scroll-mt-28 bg-neutral-950 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.documentaries} subtitle={text.documentariesSubtitle} light />
@@ -1064,7 +1064,7 @@ export default function Home() {
                     />
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-700 text-xl text-white">
-                        ▶
+                        â–¶
                       </span>
                     </span>
                   </div>
@@ -1080,7 +1080,7 @@ export default function Home() {
 
           <div className="mt-9 text-center">
             <Link href="/dokimante" className="inline-block border border-white px-7 py-3 text-xs font-black text-white transition hover:bg-white hover:text-neutral-950">
-              {text.allDocumentaries} →
+              {text.allDocumentaries} â†’
             </Link>
           </div>
         </div>
@@ -1101,12 +1101,12 @@ export default function Home() {
 
         <div className="mt-8 text-center">
           <Link href="/emisyon" className="inline-block border border-red-700 px-7 py-3 text-xs font-black text-red-700 transition hover:bg-red-700 hover:text-white">
-            {text.allShows} →
+            {text.allShows} â†’
           </Link>
         </div>
       </section>
 
-      {/* KILTI: YON GWO ATIK AK LÒT ATIK SOU KOTE */}
+      {/* KILTI: YON GWO ATIK AK LÃ’T ATIK SOU KOTE */}
       {categoryConfig.filter((category) => category.id === "culture").map((category) => (
         <section key={category.id} id="kilti" className="scroll-mt-28 bg-neutral-50 py-14">
           <div className="mx-auto max-w-7xl px-5">
@@ -1134,14 +1134,14 @@ export default function Home() {
 
             <div className="mt-8">
               <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-                {text.allCulture} →
+                {text.allCulture} â†’
               </Link>
             </div>
           </div>
         </section>
       ))}
 
-      {/* ESPÒ: YON GWO NOUVÈL PRENSIPAL */}
+      {/* ESPÃ’: YON GWO NOUVÃˆL PRENSIPAL */}
       {categoryConfig.filter((category) => category.id === "sports").map((category) => (
         <section key={category.id} id="espo" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
           <SectionTitle title={category.title} subtitle={text.discoverSubtitle} />
@@ -1154,20 +1154,20 @@ export default function Home() {
               description={category.description}
               image={category.image}
               href={category.href}
-              label="HTIME ESPÒ"
+              label="HTIME ESPÃ’"
               button={text.discoverMore}
             />
           )}
 
           <div className="mt-8">
             <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-              {text.allSports} →
+              {text.allSports} â†’
             </Link>
           </div>
         </section>
       ))}
 
-      {/* EDUKASYON: YON GWO ATIK AK LÒT ATIK SOU KOTE */}
+      {/* EDUKASYON: YON GWO ATIK AK LÃ’T ATIK SOU KOTE */}
       {categoryConfig.filter((category) => category.id === "education").map((category) => (
         <section key={category.id} id="edikasyon" className="scroll-mt-28 bg-neutral-50 py-14">
           <div className="mx-auto max-w-7xl px-5">
@@ -1195,14 +1195,14 @@ export default function Home() {
 
             <div className="mt-8">
               <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-                {text.allEducation} →
+                {text.allEducation} â†’
               </Link>
             </div>
           </div>
         </section>
       ))}
 
-      {/* TOURIS: PLIZYÈ DESTINASYON AN KAT */}
+      {/* TOURIS: PLIZYÃˆ DESTINASYON AN KAT */}
       <section id="touris" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
         <SectionTitle title={text.tourism} subtitle={text.discoverSubtitle} />
 
@@ -1214,7 +1214,7 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{text.tourism}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} â†’</span>
             </div>
           </Link>
 
@@ -1225,18 +1225,18 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Lanati ak peyizaj" : language === "fr" ? "Nature et paysages" : "Nature and landscapes"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} â†’</span>
             </div>
           </Link>
 
           <Link href="/touris" className="group block overflow-hidden border border-neutral-200 bg-white">
             <div className="aspect-[4/3] overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=900" alt="Achitekti ak patrimwàn" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=900" alt="Achitekti ak patrimwÃ n" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
             </div>
             <div className="p-4">
-              <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Achitekti ak patrimwàn" : language === "fr" ? "Architecture et patrimoine" : "Architecture and heritage"}</h3>
+              <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Achitekti ak patrimwÃ n" : language === "fr" ? "Architecture et patrimoine" : "Architecture and heritage"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} â†’</span>
             </div>
           </Link>
 
@@ -1245,21 +1245,21 @@ export default function Home() {
               <img src="https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=900" alt="Eksperyans vwayaj" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
             </div>
             <div className="p-4">
-              <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Eksperyans vwayaj" : language === "fr" ? "Expériences de voyage" : "Travel experiences"}</h3>
+              <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Eksperyans vwayaj" : language === "fr" ? "ExpÃ©riences de voyage" : "Travel experiences"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} â†’</span>
             </div>
           </Link>
         </div>
 
         <div className="mt-8">
           <Link href="/touris" className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-            {text.allTourism} →
+            {text.allTourism} â†’
           </Link>
         </div>
       </section>
 
-      {/* SOUS-HTIME: YON GWO PIBLIKASYON AK LÒT SOU KOTE */}
+      {/* SOUS-HTIME: YON GWO PIBLIKASYON AK LÃ’T SOU KOTE */}
       <section id="sous-htime" className="scroll-mt-28 bg-neutral-50 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.sources} subtitle={text.discoverSubtitle} />
@@ -1279,7 +1279,7 @@ export default function Home() {
                   {sourceStories[0].title}
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-neutral-600">{sourceStories[0].description}</p>
-                <span className="mt-5 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+                <span className="mt-5 inline-block text-xs font-black text-red-700">{text.discoverMore} â†’</span>
               </div>
             </Link>
 
@@ -1301,7 +1301,7 @@ export default function Home() {
 
           <div className="mt-8">
             <Link href="/sous-htime" className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-              {text.allSources} →
+              {text.allSources} â†’
             </Link>
           </div>
         </div>
@@ -1316,7 +1316,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER MODÈL C */}
+      {/* FOOTER MODÃˆL C */}
       <footer className="border-t-4 border-red-700 bg-white text-neutral-800">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
@@ -1329,8 +1329,8 @@ export default function Home() {
             <div className="mt-6 flex items-center gap-3">
               <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">f</a>
               <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">ig</a>
-              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">▶</a>
-              <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">♪</a>
+              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">â–¶</a>
+              <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">â™ª</a>
             </div>
           </div>
 
@@ -1381,14 +1381,14 @@ export default function Home() {
 
             <h3 className="mt-7 border-b border-red-200 pb-3 text-sm font-black tracking-wider">{text.footerContact}</h3>
             <Link href="/kontak" className="mt-4 inline-block text-sm font-bold text-red-700 hover:text-red-900">
-              {text.footerContact} HTIME →
+              {text.footerContact} HTIME â†’
             </Link>
           </div>
         </div>
 
         <div className="border-t border-neutral-200 bg-neutral-50 px-5 py-5">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center text-xs text-neutral-500 sm:flex-row sm:text-left">
-            <p>© 2026 HTIME. {text.copyright}</p>
+            <p>Â© 2026 HTIME. {text.copyright}</p>
             <div className="flex flex-wrap justify-center gap-5">
               <Link href="/kontak" className="hover:text-red-700">{text.privacy}</Link>
               <Link href="/kontak" className="hover:text-red-700">{text.terms}</Link>
@@ -1399,4 +1399,5 @@ export default function Home() {
     </main>
   );
 }
+
 
