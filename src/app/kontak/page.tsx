@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialLinks } from "@/components/social-links";
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -58,29 +59,9 @@ export default function ContactPage() {
 
   return (
     <main className="min-h-screen bg-white text-neutral-900">
-      <div className="bg-neutral-950 px-5 py-3 text-center text-xs font-semibold text-white">
-        HTIME — FÒME, ENFÒME EPI ENPIRE
-      </div>
 
-      <header className="mx-auto max-w-7xl px-5">
-        <div className="flex items-center justify-between border-b py-5">
-          <Link href="/" className="block">
-            <h1 className="text-4xl font-black tracking-tighter text-red-700">
-              HTIME<span className="text-neutral-900">.</span>
-            </h1>
-            <p className="text-xs font-semibold tracking-widest text-neutral-500">
-              KONEKTE AK AYITI
-            </p>
-          </Link>
 
-          <Link
-            href="/"
-            className="text-sm font-bold hover:text-red-700"
-          >
-            ← RETOUNEN LAKAY
-          </Link>
-        </div>
-      </header>
+
 
       <section className="bg-neutral-950 px-5 py-16 text-white">
         <div className="mx-auto max-w-7xl">
@@ -256,26 +237,14 @@ export default function ContactPage() {
                 disabled={loading}
                 className="w-full bg-red-700 px-7 py-4 text-sm font-black text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
-                {loading ? "AP VOYE MESAJ LA..." : "VOYE MESAJ LA →"}
+                {loading ? "AP VOYE MESAJ LA..." : "VOYE MESAJ LA "}
               </button>
             </form>
           )}
         </div>
       </section>
 
-      <footer className="bg-neutral-950 px-5 py-10 text-center text-white">
-        <Link href="/" className="text-3xl font-black text-red-600">
-          HTIME.
-        </Link>
 
-        <p className="mt-2 text-xs text-neutral-400">
-          KONEKTE AK AYITI
-        </p>
-
-        <p className="mt-6 text-xs text-neutral-500">
-          ©️ 2026 HTIME. Tout dwa rezève.
-        </p>
-      </footer>
     </main>
   );
 }

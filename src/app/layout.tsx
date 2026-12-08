@@ -1,10 +1,12 @@
 
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import type { ReactNode } from "react";
 import "./globals.css";
 
 import { LanguageProvider } from "./language-provider";
 import { ThemeProvider } from "./theme-provider";
+import { PublicSiteShell } from "@/components/public-site-shell";
 
 export const metadata: Metadata = {
   title: "HTIME | Konekte Ak Ayiti",
@@ -21,7 +23,9 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <LanguageProvider>
-            {children}
+            <Suspense fallback={children}>
+              <PublicSiteShell>{children}</PublicSiteShell>
+            </Suspense>
           </LanguageProvider>
         </ThemeProvider>
       </body>

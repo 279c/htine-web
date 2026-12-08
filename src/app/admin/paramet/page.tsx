@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type Settings = {
   platformName: string;
@@ -86,6 +86,53 @@ function ActionIcon({
 export default function ParametPage() {
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [loadingSocials, setLoadingSocials] = useState(true);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSocialSettings() {
+      try {
+        const response = await fetch("/api/site-settings", {
+          cache: "no-store",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Chajman lyen yo echwe.");
+        }
+
+        if (!cancelled) {
+          setSettings((previous) => ({
+            ...previous,
+            facebook: result.facebook ?? "",
+            instagram: result.instagram ?? "",
+            youtube: result.youtube ?? "",
+            tiktok: result.tiktok ?? "",
+          }));
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setSaveError(
+            error instanceof Error
+              ? error.message
+              : "Nou pa kapab chaje lyen rezo sosyal yo."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingSocials(false);
+      }
+    }
+
+    void loadSocialSettings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function updateSetting<K extends keyof Settings>(
     field: K,
@@ -110,9 +157,40 @@ export default function ParametPage() {
     setSaved(false);
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaved(true);
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+
+    try {
+      const response = await fetch("/api/site-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          facebook: settings.facebook,
+          instagram: settings.instagram,
+          youtube: settings.youtube,
+          tiktok: settings.tiktok,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Anrejistreman an echwe.");
+      }
+
+      setSaved(true);
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : "Nou pa kapab anrejistre lyen yo."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   const inputClass =
@@ -376,7 +454,8 @@ export default function ParametPage() {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700"
+                disabled={saving || loadingSocials}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <ActionIcon type="save" />
                 Anrejistre paramèt yo

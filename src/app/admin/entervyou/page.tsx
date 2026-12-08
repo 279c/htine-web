@@ -228,7 +228,7 @@ export default function AdminInterviewsPage() {
     const filePath = `images/interviews/${fileName}`;
 
     const { error } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedPhoto, {
         cacheControl: "3600",
         upsert: false,
@@ -237,7 +237,7 @@ export default function AdminInterviewsPage() {
     if (error) throw error;
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;
@@ -254,7 +254,7 @@ export default function AdminInterviewsPage() {
     const filePath = `videos/interviews/${fileName}`;
 
     const { error } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedVideo, {
         cacheControl: "3600",
         upsert: false,
@@ -263,7 +263,7 @@ export default function AdminInterviewsPage() {
     if (error) throw error;
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;

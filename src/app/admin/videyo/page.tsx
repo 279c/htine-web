@@ -224,7 +224,7 @@ export default function AdminVideosPage() {
     const filePath = `${folder}/${crypto.randomUUID()}.${extension}`;
 
     const { error } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, file, {
         cacheControl: "3600",
         upsert: false,
@@ -234,7 +234,7 @@ export default function AdminVideosPage() {
     if (error) throw error;
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;

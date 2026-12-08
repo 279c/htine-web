@@ -201,7 +201,7 @@ export default function AdminCulturePage() {
         const imagePath = `images/culture/${crypto.randomUUID()}-${safeFileName}`;
 
         const { error: uploadError } = await supabase.storage
-          .from("htime-media")
+          .from("htine-media")
           .upload(imagePath, imageFile, {
             contentType: imageFile.type,
             upsert: false,
@@ -210,7 +210,7 @@ export default function AdminCulturePage() {
         if (uploadError) throw uploadError;
 
         const { data: publicData } = supabase.storage
-          .from("htime-media")
+          .from("htine-media")
           .getPublicUrl(imagePath);
 
         imageUrl = publicData.publicUrl;

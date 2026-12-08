@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type IconName =
@@ -112,6 +112,74 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState("Admin");
+  const [profileRole, setProfileRole] = useState("Administratè");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAdminProfile() {
+      try {
+        const supabase = createClient();
+
+        const { data: authData, error: authError } =
+          await supabase.auth.getUser();
+
+        if (authError || !authData.user) return;
+
+        const user = authData.user;
+        const metadata = user.user_metadata || {};
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("role, avatar_url")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profileError) {
+          console.error("Erè chajman pwofil:", profileError.message);
+        }
+
+        if (cancelled) return;
+
+        const name =
+          metadata.full_name ||
+          metadata.name ||
+          metadata.display_name ||
+          user.email?.split("@")[0] ||
+          "Admin";
+
+        const roleLabels: Record<string, string> = {
+          super_admin: "Super Admin",
+          admin: "Administratè",
+          editor: "Editè",
+          journalist: "Jounalis",
+        };
+
+        setProfileName(String(name));
+        setProfileRole(
+          roleLabels[profile?.role || ""] || "Administratè"
+        );
+
+        setProfilePhoto(
+          profile?.avatar_url ||
+          metadata.avatar_url ||
+          metadata.picture ||
+          null
+        );
+      } catch (error) {
+        console.error("Erè pandan chajman pwofil:", error);
+      }
+    }
+
+    loadAdminProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   if (
     pathname === "/admin" ||
@@ -243,10 +311,24 @@ export default function AdminLayout({
                 <Icon name="bell" className="h-5 w-5" />
               </div>
               <div className="flex items-center gap-2 border-l border-gray-200 pl-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white">A</div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-extrabold text-gray-950">Admin</p>
-                  <p className="text-[11px] font-semibold text-gray-500">Administratè</p>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-red-200 bg-red-700 text-sm font-black text-white">
+                  {profilePhoto ? (
+                    <img
+                      src={profilePhoto}
+                      alt="Foto pwofil"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    profileName.charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="hidden min-w-0 sm:block">
+                  <p className="max-w-[130px] truncate text-sm font-extrabold text-gray-950">
+                    {profileName}
+                  </p>
+                  <p className="text-[11px] font-semibold text-gray-500">
+                    {profileRole}
+                  </p>
                 </div>
               </div>
               <Link

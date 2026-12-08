@@ -184,7 +184,7 @@ export default function AdminEducationPage() {
     const filePath = `images/education/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedFile, {
         cacheControl: "3600",
         upsert: false,
@@ -199,7 +199,7 @@ export default function AdminEducationPage() {
     }
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;

@@ -156,7 +156,7 @@ export default function AdminArticlesPage() {
     const path = `${folder}/${Date.now()}-${safeName}`;
 
     const { error } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(path, file, {
         cacheControl: "3600",
         upsert: false,
@@ -166,7 +166,7 @@ export default function AdminArticlesPage() {
     if (error) throw error;
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(path);
 
     return data.publicUrl;

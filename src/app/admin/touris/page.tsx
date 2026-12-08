@@ -182,7 +182,7 @@ export default function AdminTourismPage() {
     const filePath = `images/tourism/${fileName}`;
 
     const { error } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedImage, {
         cacheControl: "3600",
         upsert: false,
@@ -191,7 +191,7 @@ export default function AdminTourismPage() {
     if (error) throw error;
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;

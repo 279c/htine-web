@@ -275,7 +275,7 @@ export default function AdminShowsPage() {
     const filePath = `images/shows/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedImage, {
         cacheControl: "3600",
         upsert: false,
@@ -290,7 +290,7 @@ export default function AdminShowsPage() {
     }
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;
@@ -309,7 +309,7 @@ export default function AdminShowsPage() {
     const filePath = `videos/shows/${fileName}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .upload(filePath, selectedVideo, {
         cacheControl: "3600",
         upsert: false,
@@ -324,7 +324,7 @@ export default function AdminShowsPage() {
     }
 
     const { data } = supabase.storage
-      .from("htime-media")
+      .from("htine-media")
       .getPublicUrl(filePath);
 
     return data.publicUrl;

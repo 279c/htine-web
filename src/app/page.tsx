@@ -1,6 +1,7 @@
 
 "use client";
 
+import { SocialLinks } from "@/components/social-links";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -9,6 +10,58 @@ import { getTranslations } from "../lib/translation";
 import { useTheme } from "./theme-provider";
 
 type Language = "ht" | "fr" | "en";
+type SocialSettings = {
+  facebook: string;
+  instagram: string;
+  youtube: string;
+  tiktok: string;
+};
+
+type SocialNetwork = keyof SocialSettings;
+
+function SocialIcon({ network }: { network: SocialNetwork }) {
+  const common = {
+    className: "h-5 w-5",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+
+  switch (network) {
+    case "facebook":
+      return (
+        <svg {...common}>
+          <path d="M14 8h3V4h-3a5 5 0 0 0-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9a1 1 0 0 1 1-1Z" />
+        </svg>
+      );
+    case "instagram":
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M17.5 6.5h.01" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="5" width="19" height="14" rx="4" />
+          <path d="m10 9 5 3-5 3z" />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg {...common}>
+          <path d="M14 3v11.5a4.5 4.5 0 1 1-4-4.47" />
+          <path d="M14 3c.5 3 2.5 5 5 5" />
+        </svg>
+      );
+  }
+}
 
 type NewsArticle = {
   id: string;
@@ -38,79 +91,6 @@ const navigation = [
   { key: "sources", name: "SOUS-HTIME", href: "/sous-htime" },
   { key: "contact", name: "KONTAK", href: "/kontak" },
 ];
-
-const videos = [
-  {
-    id: "video-1",
-    title: "Gwo rankont ak pèsonalite ayisyen",
-    type: "ENTÈVYOU",
-    image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200",
-    href: "/entervyou",
-  },
-  {
-    id: "video-2",
-    title: "Dekouvèt ak istwa peyi nou",
-    type: "DOKIMANTÈ",
-    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900",
-    href: "/dokimante",
-  },
-  {
-    id: "video-3",
-    title: "Repòtaj espesyal HTIME",
-    type: "REPÒTAJ",
-    image: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=900",
-    href: "/videyo",
-  },
-];
-
-const interviews = [
-  {
-    id: "interview-1",
-    title: "Dekouvri istwa ak vizyon pèsonalite ayisyen yo",
-    guest: "Pèsonalite ayisyen",
-    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=900",
-  },
-  {
-    id: "interview-2",
-    title: "Pawòl, eksperyans ak refleksyon",
-    guest: "Envite HTIME",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900",
-  },
-  {
-    id: "interview-3",
-    title: "Yon konvèsasyon sou lavni Ayiti",
-    guest: "Envite espesyal",
-    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900",
-  },
-  {
-    id: "interview-4",
-    title: "Pwojè ak inisyativ k ap fè diferans",
-    guest: "Envite HTIME",
-    image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=900",
-  },
-];
-
-const documentaries = [
-  {
-    id: "documentary-1",
-    title: "Ayiti: istwa, memwa ak idantite",
-    description: "Yon vwayaj nan istwa, kilti ak patrimwàn peyi nou.",
-    image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900",
-  },
-  {
-    id: "documentary-2",
-    title: "Dekouvri richès natirèl Ayiti",
-    description: "Dekouvri peyizaj, lanati ak bèl kote peyi nou genyen.",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900",
-  },
-  {
-    id: "documentary-3",
-    title: "Kilti ak tradisyon ayisyen",
-    description: "Yon dekouvèt sou tradisyon ak richès kiltirèl nou.",
-    image: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=900",
-  },
-];
-
 const categories = [
   {
     id: "kilti",
@@ -141,28 +121,6 @@ const categories = [
     href: "/touris",
   },
 ];
-
-const sourceStories = [
-  {
-    id: "source-1",
-    title: "Analiz ak gwo dosye sou Ayiti",
-    description: "Dekouvri analiz, ankèt ak piblikasyon espesyal HTIME.",
-    image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=900",
-  },
-  {
-    id: "source-2",
-    title: "Konprann reyalite peyi a",
-    description: "Enfòmasyon ak refleksyon sou sijè ki enpòtan yo.",
-    image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900",
-  },
-  {
-    id: "source-3",
-    title: "Dosye espesyal HTIME",
-    description: "Piblikasyon espesyal pou fòme, enfòme epi enspire.",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900",
-  },
-];
-
 function getNewsTitle(article: NewsArticle, language: Language) {
   if (language === "fr") return article.title_fr || article.title;
   if (language === "en") return article.title_en || article.title;
@@ -279,10 +237,10 @@ function NewsCard({
 
         <Link
           href={`/atik/${article.slug}`}
-          className="mt-4 inline-flex items-center gap-2 text-xs font-black tracking-wider text-red-700 hover:text-red-900"
+          className="mt-4 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md"
         >
           {language === "fr" ? "LIRE LA SUITE" : language === "en" ? "READ MORE" : "LI PLIS"}
-          <span>→</span>
+          <span></span>
         </Link>
       </div>
     </article>
@@ -365,9 +323,9 @@ function FeatureStory({
         <p className="mt-4 text-sm leading-7 text-neutral-600">{description}</p>
         <Link
           href={href}
-          className="mt-7 inline-flex w-fit items-center gap-3 bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800"
+          className="mt-7 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md"
         >
-          {button} <span className="text-base">→</span>
+          {button}
         </Link>
       </div>
     </article>
@@ -383,6 +341,13 @@ export default function Home() {
   const [dateTime, setDateTime] = useState<{ date: string; time: string } | null>(null);
   const [newsArticles, setNewsArticles] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
+  const [socialSettings, setSocialSettings] = useState<SocialSettings>({
+    facebook: "",
+    instagram: "",
+    youtube: "",
+    tiktok: "",
+  });
+
 
   const translatedNavigation = navigation.map((item) => ({
     ...item,
@@ -434,6 +399,40 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [language]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSocialSettings() {
+      try {
+        const response = await fetch("/api/site-settings", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Chajman lyen sosyal yo echwe.");
+        }
+
+        const data = await response.json();
+
+        if (!cancelled) {
+          setSocialSettings({
+            facebook: data.facebook ?? "",
+            instagram: data.instagram ?? "",
+            youtube: data.youtube ?? "",
+            tiktok: data.tiktok ?? "",
+          });
+        }
+      } catch (error) {
+        console.error("Erè chajman rezo sosyal HTIME:", error);
+      }
+    }
+
+    void loadSocialSettings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const text = {
     ht: {
       headline: "GWO TIT JOUNEN AN",
@@ -878,9 +877,9 @@ export default function Home() {
                 )}
                 <Link
                   href={`/atik/${featuredArticle.slug}`}
-                  className="mt-6 inline-flex items-center gap-3 bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800"
+                  className="mt-6 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md"
                 >
-                  {text.fullArticle} <span className="text-base">→</span>
+                  {text.fullArticle}
                 </Link>
               </div>
             </article>
@@ -922,9 +921,9 @@ export default function Home() {
           <div className="mt-9 text-center">
             <Link
               href="/tout-nouvel"
-              className="inline-flex items-center gap-3 bg-red-700 px-7 py-3 text-xs font-black text-white transition hover:bg-red-800"
+              className="inline-flex items-center justify-center rounded-md bg-red-700 px-7 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md"
             >
-              {text.allNews} <span>→</span>
+              {text.allNews}
             </Link>
           </div>
         </div>
@@ -934,54 +933,11 @@ export default function Home() {
       <section id="videyo" className="scroll-mt-28 bg-neutral-950 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.videos} subtitle={text.videosSubtitle} light />
-
-          <div className="grid gap-7 lg:grid-cols-[1.6fr_1fr]">
-            <Link href={videos[0].href} className="group block">
-              <div className="relative aspect-video overflow-hidden bg-neutral-800">
-                <img
-                  src={videos[0].image}
-                  alt={videos[0].title}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-700 text-2xl text-white shadow-xl transition group-hover:scale-110">
-                    ▶
-                  </span>
-                </span>
-              </div>
-              <p className="mt-4 text-xs font-black tracking-widest text-red-400">{videos[0].type}</p>
-              <h3 className="mt-2 font-serif text-2xl font-bold text-white transition group-hover:text-red-400 sm:text-3xl">
-                {videos[0].title}
-              </h3>
-              <p className="mt-3 text-sm text-neutral-400">{text.videosSubtitle}</p>
-            </Link>
-
-            <div className="flex flex-col gap-5">
-              {videos.slice(1).map((video) => (
-                <Link key={video.id} href={video.href} className="group grid grid-cols-[120px_1fr] gap-4 sm:grid-cols-[150px_1fr]">
-                  <div className="relative aspect-video overflow-hidden bg-neutral-800">
-                    <img
-                      src={video.image}
-                      alt={video.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center text-xl text-white">▶</span>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-black tracking-wider text-red-400">{video.type}</p>
-                    <h3 className="mt-2 line-clamp-3 font-serif text-base font-bold text-white transition group-hover:text-red-400 sm:text-lg">
-                      {video.title}
-                    </h3>
-                    <span className="mt-3 inline-block text-xs font-bold text-neutral-400">{text.watch} →</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
+          <p className="py-10 text-center text-sm text-neutral-500">Pa gen videyo ki pibliye pou kounye a.</p>
 
           <div className="mt-9">
-            <Link href="/videyo" className="inline-block border border-white px-6 py-3 text-xs font-black text-white transition hover:bg-white hover:text-neutral-950">
-              {text.allVideos} →
+            <Link href="/videyo" className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+              {text.allVideos}
             </Link>
           </div>
         </div>
@@ -990,74 +946,18 @@ export default function Home() {
       {/* ENTÈVYOU: PLIZYÈ KAT */}
       <section id="entervyou" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
         <SectionTitle title={text.latestInterviews} subtitle={text.interviewsSubtitle} />
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {interviews.map((interview) => (
-            <Link key={interview.id} href="/entervyou" className="group block">
-              <article className="overflow-hidden border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={interview.image}
-                    alt={interview.guest}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute bottom-3 left-3 bg-red-700 px-3 py-2 text-[10px] font-black text-white">
-                    {text.specialInterview}
-                  </span>
-                </div>
-                <div className="p-4">
-                  <p className="text-xs font-bold text-red-700">{interview.guest}</p>
-                  <h3 className="mt-2 line-clamp-3 font-serif text-lg font-bold leading-snug text-neutral-900 transition group-hover:text-red-700">
-                    {interview.title}
-                  </h3>
-                  <span className="mt-4 inline-block text-xs font-black text-red-700">{text.watch} →</span>
-                </div>
-              </article>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/entervyou" className="inline-block bg-red-700 px-7 py-3 text-xs font-black text-white transition hover:bg-red-800">
-            {text.watchInterviews} →
-          </Link>
-        </div>
+        <p className="py-10 text-center text-sm text-neutral-500">Pa gen entèvyou ki pibliye pou kounye a.</p>
       </section>
 
       {/* DOKIMANTÈ: PLIZYÈ KAT */}
       <section id="dokimante" className="scroll-mt-28 bg-neutral-950 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.documentaries} subtitle={text.documentariesSubtitle} light />
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {documentaries.map((documentary) => (
-              <Link key={documentary.id} href="/dokimante" className="group block">
-                <article>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-neutral-800">
-                    <img
-                      src={documentary.image}
-                      alt={documentary.title}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-700 text-xl text-white">
-                        ▶
-                      </span>
-                    </span>
-                  </div>
-                  <p className="mt-4 text-xs font-black tracking-wider text-red-400">{text.documentaryHTIME}</p>
-                  <h3 className="mt-2 font-serif text-xl font-bold text-white transition group-hover:text-red-400">
-                    {documentary.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-neutral-400">{documentary.description}</p>
-                </article>
-              </Link>
-            ))}
-          </div>
+          <p className="py-10 text-center text-sm text-neutral-500">Pa gen dokimantè ki pibliye pou kounye a.</p>
 
           <div className="mt-9 text-center">
-            <Link href="/dokimante" className="inline-block border border-white px-7 py-3 text-xs font-black text-white transition hover:bg-white hover:text-neutral-950">
-              {text.allDocumentaries} →
+            <Link href="/dokimante" className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-7 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+              {text.allDocumentaries}
             </Link>
           </div>
         </div>
@@ -1067,18 +967,9 @@ export default function Home() {
       <section id="emisyon" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
         <SectionTitle title={text.shows} subtitle={text.showsSubtitle} />
 
-        <FeatureStory
-          title={text.showTitle}
-          description={text.showDescription}
-          image="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=1400"
-          href="/emisyon"
-          label="HTIME ORIGINAL"
-          button={text.watchShow}
-        />
-
         <div className="mt-8 text-center">
-          <Link href="/emisyon" className="inline-block border border-red-700 px-7 py-3 text-xs font-black text-red-700 transition hover:bg-red-700 hover:text-white">
-            {text.allShows} →
+          <Link href="/emisyon" className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-7 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+            {text.allShows}
           </Link>
         </div>
       </section>
@@ -1089,7 +980,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-5">
             <SectionTitle title={category.title} subtitle={text.discoverSubtitle} />
 
-            {category.articles.length > 0 ? (
+            {category.articles.length > 0 && (
               <div className="grid gap-7 lg:grid-cols-[1.5fr_1fr]">
                 <NewsCard article={category.articles[0]} language={language} />
                 <div className="flex flex-col gap-5">
@@ -1098,20 +989,11 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-            ) : (
-              <FeatureStory
-                title={category.title}
-                description={category.description}
-                image={category.image}
-                href={category.href}
-                label="HTIME KILTI"
-                button={text.discoverMore}
-              />
             )}
 
             <div className="mt-8">
-              <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-                {text.allCulture} →
+              <Link href={category.href} className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+                {text.allCulture}
               </Link>
             </div>
           </div>
@@ -1123,22 +1005,13 @@ export default function Home() {
         <section key={category.id} id="espo" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14">
           <SectionTitle title={category.title} subtitle={text.discoverSubtitle} />
 
-          {category.articles.length > 0 ? (
+          {category.articles.length > 0 && (
             <NewsCard article={category.articles[0]} language={language} />
-          ) : (
-            <FeatureStory
-              title={category.title}
-              description={category.description}
-              image={category.image}
-              href={category.href}
-              label="HTIME ESPÒ"
-              button={text.discoverMore}
-            />
           )}
 
           <div className="mt-8">
-            <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-              {text.allSports} →
+            <Link href={category.href} className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+              {text.allSports}
             </Link>
           </div>
         </section>
@@ -1150,7 +1023,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-5">
             <SectionTitle title={category.title} subtitle={text.discoverSubtitle} />
 
-            {category.articles.length > 0 ? (
+            {category.articles.length > 0 && (
               <div className="grid gap-7 lg:grid-cols-[1.5fr_1fr]">
                 <NewsCard article={category.articles[0]} language={language} />
                 <div className="flex flex-col gap-5">
@@ -1159,20 +1032,11 @@ export default function Home() {
                   ))}
                 </div>
               </div>
-            ) : (
-              <FeatureStory
-                title={category.title}
-                description={category.description}
-                image={category.image}
-                href={category.href}
-                label="HTIME EDIKASYON"
-                button={text.discoverMore}
-              />
             )}
 
             <div className="mt-8">
-              <Link href={category.href} className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-                {text.allEducation} →
+              <Link href={category.href} className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+                {text.allEducation}
               </Link>
             </div>
           </div>
@@ -1191,7 +1055,7 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{text.tourism}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-4 py-2.5 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">{text.discoverMore}</span>
             </div>
           </Link>
 
@@ -1202,7 +1066,7 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Lanati ak peyizaj" : language === "fr" ? "Nature et paysages" : "Nature and landscapes"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-4 py-2.5 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">{text.discoverMore}</span>
             </div>
           </Link>
 
@@ -1213,7 +1077,7 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Achitekti ak patrimwàn" : language === "fr" ? "Architecture et patrimoine" : "Architecture and heritage"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-4 py-2.5 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">{text.discoverMore}</span>
             </div>
           </Link>
 
@@ -1224,14 +1088,14 @@ export default function Home() {
             <div className="p-4">
               <h3 className="font-serif text-lg font-bold">{language === "ht" ? "Eksperyans vwayaj" : language === "fr" ? "Expériences de voyage" : "Travel experiences"}</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-600">{text.tourismDescription}</p>
-              <span className="mt-3 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
+              <span className="mt-3 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-4 py-2.5 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">{text.discoverMore}</span>
             </div>
           </Link>
         </div>
 
         <div className="mt-8">
-          <Link href="/touris" className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-            {text.allTourism} →
+          <Link href="/touris" className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+            {text.allTourism}
           </Link>
         </div>
       </section>
@@ -1240,45 +1104,11 @@ export default function Home() {
       <section id="sous-htime" className="scroll-mt-28 bg-neutral-50 py-14">
         <div className="mx-auto max-w-7xl px-5">
           <SectionTitle title={text.sources} subtitle={text.discoverSubtitle} />
-
-          <div className="grid gap-7 lg:grid-cols-[1.5fr_1fr]">
-            <Link href="/sous-htime" className="group block overflow-hidden border border-neutral-200 bg-white">
-              <div className="aspect-[16/9] overflow-hidden">
-                <img
-                  src={sourceStories[0].image}
-                  alt={sourceStories[0].title}
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="p-6 sm:p-8">
-                <p className="text-xs font-black tracking-widest text-red-700">SOUS-HTIME</p>
-                <h3 className="mt-3 font-serif text-2xl font-black leading-tight transition group-hover:text-red-700 sm:text-3xl">
-                  {sourceStories[0].title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-neutral-600">{sourceStories[0].description}</p>
-                <span className="mt-5 inline-block text-xs font-black text-red-700">{text.discoverMore} →</span>
-              </div>
-            </Link>
-
-            <div className="flex flex-col gap-5">
-              {sourceStories.slice(1).map((story) => (
-                <Link key={story.id} href="/sous-htime" className="group grid grid-cols-[120px_1fr] gap-4 border-b border-neutral-200 pb-5 sm:grid-cols-[145px_1fr]">
-                  <div className="aspect-[4/3] overflow-hidden">
-                    <img src={story.image} alt={story.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-black tracking-widest text-red-700">SOUS-HTIME</p>
-                    <h3 className="mt-2 font-serif text-base font-bold leading-snug transition group-hover:text-red-700 sm:text-lg">{story.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-500">{story.description}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
+          <p className="py-10 text-center text-sm text-neutral-500">Pa gen piblikasyon ki disponib pou kounye a.</p>
 
           <div className="mt-8">
-            <Link href="/sous-htime" className="inline-block bg-red-700 px-6 py-3 text-xs font-black text-white transition hover:bg-red-800">
-              {text.allSources} →
+            <Link href="/sous-htime" className="inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-6 py-3 text-xs font-black tracking-wider text-white shadow-sm transition duration-300 hover:bg-red-800 hover:shadow-md">
+              {text.allSources}
             </Link>
           </div>
         </div>
@@ -1303,12 +1133,7 @@ export default function Home() {
             <p className="mt-3 text-xs font-bold tracking-widest text-neutral-500">{t.slogan.toUpperCase()}</p>
             <p className="mt-4 max-w-xs text-sm leading-7 text-neutral-600">{t.mission}</p>
 
-            <div className="mt-6 flex items-center gap-3">
-              <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">f</a>
-              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">ig</a>
-              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">▶</a>
-              <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" aria-label="TikTok" className="flex h-10 w-10 items-center justify-center rounded-full bg-red-700 text-sm font-black text-white transition hover:bg-red-800">♪</a>
-            </div>
+            <SocialLinks />
           </div>
 
           <div>
@@ -1357,8 +1182,8 @@ export default function Home() {
             </div>
 
             <h3 className="mt-7 border-b border-red-200 pb-3 text-sm font-black tracking-wider">{text.footerContact}</h3>
-            <Link href="/kontak" className="mt-4 inline-block text-sm font-bold text-red-700 hover:text-red-900">
-              {text.footerContact} HTIME →
+            <Link href="/kontak" className="mt-4 inline-flex w-fit items-center justify-center rounded-md bg-red-700 px-5 py-3 text-xs font-black text-white shadow-sm transition duration-300 hover:bg-red-800">
+              {text.footerContact} HTIME
             </Link>
           </div>
         </div>

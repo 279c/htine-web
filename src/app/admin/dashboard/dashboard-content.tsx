@@ -1,8 +1,8 @@
-﻿
+
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -201,7 +201,7 @@ export default function DashboardContent() {
   const [adminName, setAdminName] = useState("Admin");
   const [adminRole, setAdminRole] = useState("Administratè");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -256,7 +256,7 @@ export default function DashboardContent() {
         if (user) {
           const { data: profile, error: profileError } = await supabase
             .from("profiles")
-            .select("role")
+            .select("role, avatar_url")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -287,7 +287,7 @@ export default function DashboardContent() {
               user.email?.split("@")[0] ||
               "Admin"
           );
-          setAvatarUrl(metadata.avatar_url || metadata.picture || null);
+          setAvatarUrl(profile?.avatar_url || null);
         }
       } catch (error) {
         console.error("Erè lè Dashboard la ap chaje:", error);
@@ -395,17 +395,17 @@ export default function DashboardContent() {
       const filePath = `profile-photos/${userData.user.id}/${Date.now()}.${extension}`;
 
       const { error: uploadError } = await supabase.storage
-        .from("htime-media")
+        .from("htine-media")
         .upload(filePath, file, {
           cacheControl: "3600",
           upsert: false,
           contentType: file.type,
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) throw new Error(`UPLOAD STORAGE: ${uploadError.message}`);
 
       const { data: publicUrlData } = supabase.storage
-        .from("htime-media")
+        .from("htine-media")
         .getPublicUrl(filePath);
 
       const newAvatarUrl = publicUrlData.publicUrl;
@@ -415,7 +415,7 @@ export default function DashboardContent() {
         .update({ avatar_url: newAvatarUrl })
         .eq("id", userData.user.id);
 
-      if (updateError) throw updateError;
+      if (updateError) throw new Error(`UPDATE PROFILES: ${updateError.message}`);
 
       setAvatarUrl(newAvatarUrl);
       alert("Foto pwofil ou anrejistre avèk siksè.");
@@ -431,6 +431,82 @@ export default function DashboardContent() {
     }
   }
 
+
+  async function handleRemovePhoto() {
+    if (!avatarUrl || deletingPhoto || uploadingPhoto) return;
+
+    const confirmed = window.confirm(
+      "Èske ou sèten ou vle retire foto pwofil ou a?"
+    );
+
+    if (!confirmed) return;
+
+    setDeletingPhoto(true);
+
+    try {
+      const supabase = createClient();
+
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error("Ou dwe konekte pou retire foto pwofil ou a.");
+      }
+
+      const user = userData.user;
+
+      const marker = "/storage/v1/object/public/htine-media/";
+      const pathname = new URL(avatarUrl).pathname;
+      const markerIndex = pathname.indexOf(marker);
+
+      const filePath =
+        markerIndex >= 0
+          ? decodeURIComponent(pathname.slice(markerIndex + marker.length))
+          : null;
+
+      const { data: updatedProfile, error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: null })
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle();
+
+      if (updateError) {
+        throw new Error(`UPDATE PROFILES: ${updateError.message}`);
+      }
+
+      if (!updatedProfile) {
+        throw new Error("Supabase pa konfime retire foto a.");
+      }
+
+      setAvatarUrl(null);
+
+      if (filePath) {
+        const { error: removeError } = await supabase.storage
+          .from("htine-media")
+          .remove([filePath]);
+
+        if (removeError) {
+          console.error("Storage photo cleanup error:", removeError.message);
+          alert(
+            "Foto a retire nan pwofil la, men fichye a pa t kapab efase nan depo a. Kontakte administratè a."
+          );
+          return;
+        }
+      }
+
+      alert("Foto pwofil ou a retire avèk siksè.");
+    } catch (error) {
+      console.error("Erè pandan retire foto pwofil la:", error);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Yon erè rive pandan n ap retire foto a."
+      );
+    } finally {
+      setDeletingPhoto(false);
+    }
+  }
   async function handleLogout() {
     if (loading) return;
 
@@ -607,42 +683,63 @@ export default function DashboardContent() {
             </Link>
 
             <div className="flex items-center gap-2 border-l border-gray-200 pl-2 sm:pl-3">
-              <button
-                type="button"
-                onClick={() => photoInputRef.current?.click()}
-                disabled={uploadingPhoto}
-                title="Klike pou mete oswa chanje foto pwofil"
-                aria-label="Mete oswa chanje foto pwofil"
-                className="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-red-200 bg-red-700 text-sm font-black text-white transition hover:border-red-500 disabled:cursor-wait sm:h-10 sm:w-10"
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt="Foto pwofil administratè"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span>{(adminName.trim().charAt(0) || "A").toUpperCase()}</span>
-                )}
+              {/* FOTO PWOFIL */}
+<button
+  type="button"
+  disabled={uploadingPhoto || deletingPhoto}
+  onClick={() => {
+    if (uploadingPhoto || deletingPhoto) return;
 
-                <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
-                  {uploadingPhoto ? (
-                    <span className="text-[9px] font-bold">...</span>
-                  ) : (
-                    <Icon name="plus" size={19} />
-                  )}
-                </span>
-              </button>
+    if (avatarUrl) {
+      const wantsChange = window.confirm(
+        "Èske ou vle chanje foto pwofil la?\n\nOK = Chanje foto\nAnile = Retire foto"
+      );
 
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handlePhotoChange}
-              />
+      if (wantsChange) {
+        document.getElementById("htime-profile-photo")?.click();
+      } else {
+        void handleRemovePhoto();
+      }
 
-              <div className="hidden sm:block">
+      return;
+    }
+
+    document.getElementById("htime-profile-photo")?.click();
+  }}
+  title={avatarUrl ? "Chanje oswa retire foto pwofil" : "Mete foto pwofil"}
+  aria-label={avatarUrl ? "Chanje oswa retire foto pwofil" : "Mete foto pwofil"}
+  className="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-red-200 bg-red-700 text-sm font-black text-white transition hover:border-red-500 sm:h-10 sm:w-10 disabled:cursor-wait disabled:opacity-60"
+>
+  {avatarUrl ? (
+    <img
+      src={avatarUrl}
+      alt="Foto pwofil administratè"
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <span>
+      {(adminName.trim().charAt(0) || "A").toUpperCase()}
+    </span>
+  )}
+
+  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
+    {uploadingPhoto || deletingPhoto ? (
+      <span className="text-[9px] font-bold">...</span>
+    ) : (
+      <Icon name="plus" size={19} />
+    )}
+  </span>
+</button>
+
+<input
+  id="htime-profile-photo"
+  type="file"
+  accept="image/*"
+  disabled={uploadingPhoto || deletingPhoto}
+  className="sr-only"
+  onChange={handlePhotoChange}
+/>
+<div className="hidden sm:block">
                 <p className="text-sm font-extrabold text-gray-950">
                   {adminName}
                 </p>
@@ -669,7 +766,7 @@ export default function DashboardContent() {
           style={{ WebkitOverflowScrolling: "touch" }}
         >
           <div className="mx-auto max-w-7xl space-y-7 px-4 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-8">
-            {/* BYENVENI - LI PA RETE FIKS SOU TELEFÒN */}
+            {/* BYENVENI */}
             <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
