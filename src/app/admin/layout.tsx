@@ -207,14 +207,15 @@ export default function AdminLayout({
         <aside className="relative z-40 flex max-h-dvh flex-col overflow-hidden border-r border-gray-200 bg-white lg:sticky lg:top-0 lg:h-screen">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-5">
             <Link href="/admin/dashboard" onClick={() => setMenuOpen(false)}>
-              <div className="flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-700 text-2xl font-black text-white">
-                  H
-                </div>
-                <div>
-                  <h1 className="text-2xl font-black tracking-tight text-gray-950">HTIME</h1>
-                  <p className="text-[9px] font-extrabold tracking-widest text-gray-600">KONEKTE AK AYITI</p>
-                </div>
+              <div className="flex flex-col items-start gap-1">
+                <img
+                  src="/htime-logo.webp"
+                  alt="HTIME"
+                  className="h-12 w-auto max-w-[150px] object-contain"
+                />
+                <p className="text-[10px] font-bold tracking-[0.2em] text-neutral-500">
+                  KONEKTE AK AYITI
+                </p>
               </div>
             </Link>
             <button
