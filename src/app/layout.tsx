@@ -11,6 +11,11 @@ import { PublicSiteShell } from "@/components/public-site-shell";
 export const metadata: Metadata = {
   title: "HTIME | Konekte Ak Ayiti",
   description: "Fòme, Enfòme epi Enspire. Konekte Ak Ayiti.",
+  icons: {
+    icon: "/htime-logo.webp",
+    shortcut: "/htime-logo.webp",
+    apple: "/htime-logo.webp",
+  },
 };
 
 export default function RootLayout({
