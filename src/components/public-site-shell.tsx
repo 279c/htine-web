@@ -125,9 +125,7 @@ function PublicHeader() {
         <div className="mx-auto max-w-7xl px-5">
           <div className="flex items-center justify-between gap-4 py-4">
             <Link href="/" aria-label="HTIME Home" className="shrink-0">
-              <h1 className="text-4xl font-black tracking-tighter text-red-700">
-                HTIME<span className="text-neutral-900">.</span>
-              </h1>
+              <img src="/htime-logo.webp" alt="HTIME" className="h-12 w-auto max-w-[150px] object-contain" />
               <p className="text-[10px] font-bold tracking-[0.2em] text-neutral-500">
                 {t.slogan.toUpperCase()}
               </p>
