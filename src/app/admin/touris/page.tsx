@@ -1,13 +1,10 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useLanguage } from "../../language-provider";
 
-type Language = "ht" | "fr" | "en";
-
-type TourismDestination = {
+type Tourism = {
   id: string;
   title: string;
   location: string;
@@ -16,7 +13,8 @@ type TourismDestination = {
   image: string;
   category: string;
   contact: string;
-  created_at: string;
+  status: "Pibliye" | "Bouyon";
+  createdAt: string;
 };
 
 type DatabaseTourism = {
@@ -28,115 +26,32 @@ type DatabaseTourism = {
   image: string | null;
   category: string | null;
   contact: string | null;
-  status: string;
+  status: "draft" | "published";
   created_at: string;
 };
 
-const pageText = {
-  ht: {
-    pageTitle: "Touris",
-    pageDescription:
-      "Dekouvri bÃ¨lte Ayiti, sit istorik li yo, richÃ¨s natirÃ¨l li ak eksperyans kiltirÃ¨l li.",
-    heroLabel: "AYITI â€¢ DEKOUVÃˆT â€¢ EKSPERYANS",
-    heroTitle: "Ayiti gen anpil bÃ¨l istwa ak kote pou dekouvri.",
-    heroDescription:
-      "HTIME envite ou dekouvri patrimwÃ n, lanati, kilti ak richÃ¨s touristik peyi nou.",
-    searchLabel: "ChÃ¨che yon destinasyon",
-    searchPlaceholder:
-      "ChÃ¨che yon vil, yon plaj oswa yon sit istorik...",
-    discover: "Dekouvri Ayiti",
-    destinations: "destinasyon",
-    noResults: "Pa gen destinasyon ki koresponn",
-    noResultsDescription:
-      "Eseye yon lÃ²t mo oswa chwazi yon lÃ²t kategori.",
-    noContent: "Pa gen okenn kontni touris ki pibliye pou kounye a.",
-    loading: "Ap chaje kontni touris yo...",
-    error: "Nou pa kapab chaje kontni touris yo. Tanpri eseye ankÃ².",
-    reset: "Reyajiste rechÃ¨ch la",
-    all: "TOUT",
-  },
-  fr: {
-    pageTitle: "Tourisme",
-    pageDescription:
-      "DÃ©couvrez la beautÃ© d'HaÃ¯ti, ses sites historiques, ses richesses naturelles et ses expÃ©riences culturelles.",
-    heroLabel: "HAÃTI â€¢ DÃ‰COUVERTE â€¢ EXPÃ‰RIENCE",
-    heroTitle:
-      "HaÃ¯ti possÃ¨de de nombreuses histoires et destinations Ã  dÃ©couvrir.",
-    heroDescription:
-      "HTIME vous invite Ã  dÃ©couvrir le patrimoine, la nature, la culture et les richesses touristiques de notre pays.",
-    searchLabel: "Rechercher une destination",
-    searchPlaceholder:
-      "Rechercher une ville, une plage ou un site historique...",
-    discover: "DÃ©couvrez HaÃ¯ti",
-    destinations: "destinations",
-    noResults: "Aucune destination correspondante",
-    noResultsDescription:
-      "Essayez un autre mot ou choisissez une autre catÃ©gorie.",
-    noContent: "Aucun contenu touristique n'est publiÃ© pour le moment.",
-    loading: "Chargement du contenu touristique...",
-    error: "Impossible de charger le contenu touristique. Veuillez rÃ©essayer.",
-    reset: "RÃ©initialiser la recherche",
-    all: "TOUT",
-  },
-  en: {
-    pageTitle: "Tourism",
-    pageDescription:
-      "Discover Haiti's beauty, historic sites, natural treasures and cultural experiences.",
-    heroLabel: "HAITI â€¢ DISCOVERY â€¢ EXPERIENCE",
-    heroTitle:
-      "Haiti has many beautiful stories and destinations to discover.",
-    heroDescription:
-      "HTIME invites you to discover the heritage, nature, culture and tourism treasures of our country.",
-    searchLabel: "Search for a destination",
-    searchPlaceholder:
-      "Search for a city, a beach or a historic site...",
-    discover: "Discover Haiti",
-    destinations: "destinations",
-    noResults: "No matching destinations",
-    noResultsDescription:
-      "Try another word or choose another category.",
-    noContent: "No tourism content has been published yet.",
-    loading: "Loading tourism content...",
-    error: "Unable to load tourism content. Please try again.",
-    reset: "Reset search",
-    all: "ALL",
-  },
+const emptyForm = {
+  title: "",
+  location: "",
+  description: "",
+  content: "",
+  image: "",
+  category: "Destinasyon",
+  contact: "",
+  status: "Bouyon" as "Pibliye" | "Bouyon",
 };
 
-const categoryTranslations: Record<
-  Language,
-  Record<string, string>
-> = {
-  ht: {
-    Destinasyon: "DESTINASYON",
-    Plaj: "PLAJ",
-    "Moniman istorik": "MONIMAN ISTORIK",
-    "Ot\u00e8l": "OTEL",
-    Restoran: "RESTORAN",
-    Ekotouris: "EKOTOURIS",
-    "L\u00f2t": "LOT",
-  },
-  fr: {
-    Destinasyon: "DESTINATION",
-    Plaj: "PLAGES",
-    "Moniman istorik": "MONUMENTS HISTORIQUES",
-    "Ot\u00e8l": "OTEL",
-    Restoran: "RESTAURANTS",
-    Ekotouris: "Ã‰COTOURISME",
-    "L\u00f2t": "LOT",
-  },
-  en: {
-    Destinasyon: "DESTINATION",
-    Plaj: "BEACHES",
-    "Moniman istorik": "HISTORIC MONUMENTS",
-    "Ot\u00e8l": "OTEL",
-    Restoran: "RESTAURANTS",
-    Ekotouris: "ECOTOURISM",
-    "L\u00f2t": "LOT",
-  },
-};
+const categories = [
+  "Destinasyon",
+  "Plaj",
+  "Moniman istorik",
+  "Otèl",
+  "Restoran",
+  "Ekotouris",
+  "Lòt",
+];
 
-function mapTourism(item: DatabaseTourism): TourismDestination {
+function mapTourism(item: DatabaseTourism): Tourism {
   return {
     id: item.id,
     title: item.title || "",
@@ -146,333 +61,713 @@ function mapTourism(item: DatabaseTourism): TourismDestination {
     image: item.image || "",
     category: item.category || "Destinasyon",
     contact: item.contact || "",
-    created_at: item.created_at,
+    status: item.status === "published" ? "Pibliye" : "Bouyon",
+    createdAt: item.created_at,
   };
 }
 
-export default function TourismPage() {
-  const { language } = useLanguage();
-  const text = pageText[language as Language] || pageText.ht;
+function formatDate(date: string) {
+  if (!date) return "—";
 
-  const [supabase] = useState(() => createClient());
+  return new Date(date).toLocaleDateString("ht-HT", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
-  const [destinations, setDestinations] = useState<
-    TourismDestination[]
-  >([]);
+export default function AdminTourismPage() {
+  const [items, setItems] = useState<Tourism[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [activeCategory, setActiveCategory] = useState("TOUT");
-  const [search, setSearch] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
-  // Chaje sÃ¨lman kontni administratÃ¨ yo pibliye nan Supabase.
-  useEffect(() => {
-    let active = true;
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
 
-    async function loadDestinations() {
-      setLoading(true);
-      setLoadError("");
+  const supabase = createClient();
 
-      try {
-        const { data, error } = await supabase
-          .from("tourism")
-          .select(
-            "id,title,location,description,content,image,category,contact,status,created_at"
-          )
-          .eq("status", "published")
-          .order("created_at", { ascending: false });
+  async function loadItems() {
+    setLoading(true);
 
-        if (error) throw error;
+    try {
+      const { data, error } = await supabase
+        .from("tourism")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-        if (!active) return;
+      if (error) throw error;
 
-        const publishedItems = ((data || []) as DatabaseTourism[])
-          .filter((item) => item.status === "published")
-          .map(mapTourism);
-
-        setDestinations(publishedItems);
-      } catch (error) {
-        console.error("Erreur chargement tourisme:", error);
-
-        if (active) {
-          setDestinations([]);
-          setLoadError(text.error);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
+      setItems(((data || []) as DatabaseTourism[]).map(mapTourism));
+    } catch (err) {
+      console.error("Erreur chargement tourisme:", err);
+      setError("Nou pa kapab chaje kontni touris yo.");
+    } finally {
+      setLoading(false);
     }
-
-    loadDestinations();
-
-    return () => {
-      active = false;
-    };
-  }, [supabase, text.error]);
-
-  // Kreye kategori yo apati kontni administratÃ¨ yo pibliye.
-  const categories = useMemo(() => {
-    const uniqueCategories = Array.from(
-      new Set(
-        destinations
-          .map((item) => item.category.trim())
-          .filter(Boolean)
-      )
-    );
-
-    return ["TOUT", ...uniqueCategories];
-  }, [destinations]);
-
-  function translateCategory(category: string) {
-    if (category === "TOUT") {
-      return text.all;
-    }
-
-    return (
-      categoryTranslations[language as Language]?.[category] ||
-      category.toUpperCase()
-    );
   }
 
-  // RechÃ¨ch ak filtÃ¨ sou kontni ki pibliye sÃ¨lman.
-  const filteredDestinations = useMemo(() => {
-    const searchText = search.trim().toLocaleLowerCase();
+  useEffect(() => {
+    loadItems();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    return destinations.filter((item) => {
-      const matchesCategory =
-        activeCategory === "TOUT" ||
-        item.category === activeCategory;
+  useEffect(() => {
+    if (!selectedImage) {
+      setImagePreview("");
+      return;
+    }
 
-      const searchableContent = [
+    const url = URL.createObjectURL(selectedImage);
+    setImagePreview(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [selectedImage]);
+
+  function resetForm() {
+    setForm(emptyForm);
+    setEditingId(null);
+    setSelectedImage(null);
+    setShowForm(false);
+    setError("");
+
+    const imageInput = document.getElementById(
+      "tourism-image-upload"
+    ) as HTMLInputElement | null;
+
+    if (imageInput) imageInput.value = "";
+  }
+
+  function openNewItem() {
+    resetForm();
+    setShowForm(true);
+  }
+
+  function handleImageChange(file: File | null) {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Tanpri chwazi yon fichye foto ki valab.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Foto a pa dwe depase 10 MB.");
+      return;
+    }
+
+    setSelectedImage(file);
+    setForm((previous) => ({
+      ...previous,
+      image: "",
+    }));
+    setError("");
+  }
+
+  async function uploadImage() {
+    if (!selectedImage) {
+      return form.image.trim() || null;
+    }
+
+    const extension = selectedImage.name.split(".").pop() || "jpg";
+    const fileName = `${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2)}.${extension}`;
+
+    const filePath = `images/tourism/${fileName}`;
+
+    const { error } = await supabase.storage
+      .from("htine-media")
+      .upload(filePath, selectedImage, {
+        cacheControl: "3600",
+        upsert: false,
+      });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+      .from("htine-media")
+      .getPublicUrl(filePath);
+
+    return data.publicUrl;
+  }
+
+  async function saveItem(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (
+      !form.title.trim() ||
+      !form.location.trim() ||
+      !form.description.trim()
+    ) {
+      setError("Tanpri ranpli tit, kote li ye ak deskripsyon kout la.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+
+    try {
+      const imageUrl = await uploadImage();
+
+      const tourismData = {
+        title: form.title.trim(),
+        location: form.location.trim(),
+        description: form.description.trim(),
+        content: form.content.trim(),
+        image: imageUrl,
+        category: form.category,
+        contact: form.contact.trim(),
+        status: form.status === "Pibliye" ? "published" : "draft",
+        updated_at: new Date().toISOString(),
+      };
+
+      if (editingId) {
+        const { error } = await supabase
+          .from("tourism")
+          .update(tourismData)
+          .eq("id", editingId);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("tourism")
+          .insert(tourismData);
+
+        if (error) throw error;
+      }
+
+      await loadItems();
+      resetForm();
+    } catch (err) {
+      console.error("Erreur sauvegarde tourisme:", err);
+      setError(
+        "Gen yon pwoblèm. Kontni touris la pa t kapab anrejistre. Verifye foto a epi eseye ankò."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function editItem(item: Tourism) {
+    setForm({
+      title: item.title,
+      location: item.location,
+      description: item.description,
+      content: item.content,
+      image: item.image,
+      category: item.category,
+      contact: item.contact,
+      status: item.status,
+    });
+
+    setSelectedImage(null);
+    setEditingId(item.id);
+    setError("");
+    setShowForm(true);
+  }
+
+  async function deleteItem(id: string) {
+    const confirmed = window.confirm(
+      "Èske ou sèten ou vle efase kontni sa a?"
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+
+    try {
+      const { error } = await supabase
+        .from("tourism")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      await loadItems();
+    } catch (err) {
+      console.error("Erreur suppression tourisme:", err);
+      setError("Nou pa kapab efase kontni touris sa a.");
+    }
+  }
+
+  const filteredItems = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase();
+
+    if (!query) return items;
+
+    return items.filter((item) =>
+      [
         item.title,
+        item.location,
         item.description,
         item.content,
-        item.location,
         item.category,
         item.contact,
+        item.status,
       ]
         .join(" ")
-        .toLocaleLowerCase();
-
-      const matchesSearch =
-        !searchText || searchableContent.includes(searchText);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [destinations, activeCategory, search]);
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [items, searchTerm]);
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white text-neutral-900">
-      {/* KONTNI TOURIS */}
-      <section className="mx-auto max-w-7xl px-5 py-12">
-        <div className="mb-10 border-b-2 border-red-700 pb-6">
-          <p className="mb-3 text-sm font-bold uppercase tracking-widest text-red-700">
-            HTIME â€” Konekte Ak Ayiti
-          </p>
+    <main className="h-full min-h-0 overflow-hidden bg-gray-100 text-gray-900">
+      <div className="mx-auto flex h-full min-h-0 max-w-7xl flex-col px-5 py-4">
 
-          <h2 className="text-4xl font-black md:text-5xl">
-            {text.pageTitle}
-          </h2>
-
-          <p className="mt-4 max-w-2xl leading-7 text-neutral-600">
-            {text.pageDescription}
-          </p>
-        </div>
-
-        {/* SEKSYON ENTWODIKSYON */}
-        <div className="mb-12 grid overflow-hidden rounded-xl bg-neutral-950 md:grid-cols-2">
-          <div className="flex flex-col justify-center p-8 text-white md:p-10">
-            <p className="mb-3 text-sm font-bold uppercase tracking-widest text-red-400">
-              {text.heroLabel}
-            </p>
-
-            <h3 className="text-3xl font-black leading-tight md:text-4xl">
-              {text.heroTitle}
-            </h3>
-
-            <p className="mt-4 leading-7 text-neutral-300">
-              {text.heroDescription}
-            </p>
+        {error && (
+          <div className="mb-3 shrink-0 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
           </div>
+        )}
 
-          <div className="relative flex min-h-64 items-center justify-center overflow-hidden bg-gradient-to-br from-red-950 via-neutral-900 to-neutral-950 p-8">
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-red-500/20" />
-            <div className="absolute -bottom-20 -left-12 h-64 w-64 rounded-full border border-red-500/20" />
-            <div className="absolute right-10 top-10 h-40 w-40 rounded-full border border-white/10" />
+        {showForm ? (
+          <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
 
-            <div className="relative text-center">
-              <p className="text-6xl font-black tracking-widest text-white/10 md:text-8xl">
-                HTIME
-              </p>
-              <p className="mt-2 text-sm font-bold uppercase tracking-[0.3em] text-red-400">
-                Konekte Ak Ayiti
-              </p>
-            </div>
-          </div>
-        </div>
+            <div className="mb-5 flex shrink-0 items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {editingId ? "Modifye kontni touris" : "Ajoute yon kontni touris"}
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Ranpli enfòmasyon sou destinasyon oswa atraksyon an.
+                </p>
+              </div>
 
-        {/* RECHÃˆCH */}
-        <div className="mb-8">
-          <label
-            htmlFor="tourism-search"
-            className="mb-2 block text-sm font-bold"
-          >
-            {text.searchLabel}
-          </label>
-
-          <input
-            id="tourism-search"
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={text.searchPlaceholder}
-            className="w-full rounded-lg border border-neutral-300 px-4 py-3 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
-          />
-        </div>
-
-        {/* KATEGORI KI SOTI NAN BAZDONE A */}
-        {destinations.length > 0 && (
-          <div className="mb-10 flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category}
+                <button
                 type="button"
-                onClick={() => setActiveCategory(category)}
-                aria-pressed={activeCategory === category}
-                className={`rounded-full px-5 py-2 text-sm font-bold transition ${
-                  activeCategory === category
-                    ? "bg-red-700 text-white"
-                    : "border border-neutral-300 hover:border-red-700 hover:text-red-700"
-                }`}
+                onClick={resetForm}
+                disabled={saving}
+                title="Fèmen fòmilè a"
+                aria-label="Fèmen fòmilè a"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
               >
-                {translateCategory(category)}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="h-5 w-5"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
               </button>
-            ))}
-          </div>
-        )}
+            </div>
 
-        {/* TIT AK KONTE DESTINASYON YO */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h3 className="text-2xl font-black">
-            {text.discover}
-          </h3>
-
-          {!loading && !loadError && (
-            <span className="text-sm text-neutral-500">
-              {filteredDestinations.length} {text.destinations}
-            </span>
-          )}
-        </div>
-
-        {/* REZILTA YO */}
-        {loading ? (
-          <div className="rounded-xl border border-neutral-200 px-5 py-16 text-center">
-            <p className="text-neutral-500">{text.loading}</p>
-          </div>
-        ) : loadError ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-16 text-center">
-            <p className="font-semibold text-red-700">{loadError}</p>
-
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-5 font-bold text-red-700 hover:underline"
+            <form
+              onSubmit={saveItem}
+              className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
-              Eseye ankÃ²
-            </button>
-          </div>
-        ) : destinations.length === 0 ? (
-          <div className="rounded-xl border border-neutral-200 px-5 py-16 text-center">
-            <h3 className="text-xl font-bold">
-              {text.noContent}
-            </h3>
-          </div>
-        ) : filteredDestinations.length > 0 ? (
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredDestinations.map((item) => (
-              <article
-                key={item.id}
-                className="overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="relative flex h-56 items-center justify-center overflow-hidden bg-neutral-100">
-                  {item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.title || "Destinasyon Ayiti"}
-                      loading="lazy"
-                      className="h-56 w-full object-cover"
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain pr-2 pb-5">
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Tit *
+                    </label>
+                    <input
+                      required
+                      value={form.title}
+                      onChange={(e) =>
+                        setForm({ ...form, title: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                      placeholder="Non destinasyon oswa atraksyon an"
                     />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-                      <span className="text-5xl font-black text-neutral-300">
-                        HT
-                      </span>
-                    </div>
-                  )}
+                  </div>
 
-                  <span className="absolute bottom-3 left-3 rounded bg-red-700 px-3 py-1 text-xs font-bold text-white">
-                    {translateCategory(item.category)}
-                  </span>
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Kote li ye *
+                    </label>
+                    <input
+                      required
+                      value={form.location}
+                      onChange={(e) =>
+                        setForm({ ...form, location: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                      placeholder="Egzanp: Jakmèl, Sidès"
+                    />
+                  </div>
                 </div>
 
-                <div className="p-5">
-                  {item.location && (
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-red-700">
-                      {item.location}
-                    </p>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Deskripsyon kout *
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    placeholder="Prezante destinasyon an..."
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Kontni konplè
+                  </label>
+                  <textarea
+                    rows={7}
+                    value={form.content}
+                    onChange={(e) =>
+                      setForm({ ...form, content: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    placeholder="Bay plis detay sou kote a..."
+                  />
+                </div>
+
+                <div className="rounded-lg border border-gray-200 p-4">
+                  <label className="mb-3 block text-sm font-semibold text-gray-700">
+                    Foto destinasyon an
+                  </label>
+
+                  <input
+                    id="tourism-image-upload"
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) =>
+                      handleImageChange(e.target.files?.[0] || null)
+                    }
+                    className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-4 file:py-2 file:font-semibold file:text-red-700 hover:file:bg-red-100"
+                  />
+
+                  <p className="mt-2 text-xs text-gray-500">
+                    Chwazi yon foto sou telefòn oswa òdinatè ou. Maksimòm 10 MB.
+                  </p>
+
+                  {(imagePreview || form.image) && (
+                    <img
+                      src={imagePreview || form.image}
+                      alt="Foto destinasyon"
+                      className="mt-4 h-40 w-full max-w-sm rounded-lg border border-gray-200 object-cover"
+                    />
                   )}
 
-                  <h4 className="mb-3 text-xl font-black leading-snug">
-                    {item.title}
-                  </h4>
+                  <div className="mt-4">
+                    <label className="mb-2 block text-xs font-semibold text-gray-600">
+                      Oswa mete lyen foto a
+                    </label>
+                    <input
+                      type="url"
+                      value={form.image}
+                      onChange={(e) => {
+                        setForm({
+                          ...form,
+                          image: e.target.value,
+                        });
+                        setSelectedImage(null);
+                      }}
+                      className="w-full rounded-lg border border-gray-300 p-3 text-sm outline-none focus:border-red-500"
+                      placeholder="https://..."
+                    />
+                  </div>
 
-                  {item.description && (
-                    <p className="mb-1 whitespace-pre-line text-sm leading-6 text-neutral-600">
-                      {item.description}
-                    </p>
-                  )}
-
-                  {item.content && (
-                    <p className="mt-3 whitespace-pre-line text-sm leading-6 text-neutral-600">
-                      {item.content}
-                    </p>
-                  )}
-
-                  {item.contact && (
-                    <p className="mt-4 break-words border-t border-neutral-100 pt-3 text-sm text-neutral-500">
-                      {item.contact}
-                    </p>
+                  {selectedImage && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedImage(null)}
+                      className="mt-3 text-xs font-semibold text-red-600 hover:underline"
+                    >
+                      Retire foto chwazi a
+                    </button>
                   )}
                 </div>
-              </article>
-            ))}
-          </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                    Kontak oswa sit entènèt
+                  </label>
+                  <input
+                    value={form.contact}
+                    onChange={(e) =>
+                      setForm({ ...form, contact: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                    placeholder="Telefòn, imèl oswa sit entènèt"
+                  />
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Kategori
+                    </label>
+                    <select
+                      value={form.category}
+                      onChange={(e) =>
+                        setForm({ ...form, category: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-gray-300 bg-white p-3 outline-none focus:border-red-500"
+                    >
+                      {categories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-gray-700">
+                      Estati
+                    </label>
+                    <select
+                      value={form.status}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          status: e.target.value as "Pibliye" | "Bouyon",
+                        })
+                      }
+                      className="w-full rounded-lg border border-gray-300 bg-white p-3 outline-none focus:border-red-500"
+                    >
+                      <option value="Bouyon">Bouyon</option>
+                      <option value="Pibliye">Pibliye</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="shrink-0 border-t border-gray-200 bg-white pt-4">
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {saving
+                      ? "Ap anrejistre..."
+                      : editingId
+                        ? "Anrejistre chanjman"
+                        : "Anrejistre kontni"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    disabled={saving}
+                    className="rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    Anile
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
         ) : (
-          <div className="rounded-xl border border-neutral-200 px-5 py-16 text-center">
-            <h3 className="text-xl font-bold">
-              {text.noResults}
-            </h3>
+          <section className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
-            <p className="mt-2 text-neutral-500">
-              {text.noResultsDescription}
-            </p>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">
+                  Touris
+                </h1>
+                <p className="mt-1 text-sm text-gray-500">
+                  Jere destinasyon, atraksyon ak enfòmasyon touris HTIME.
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSearch("");
-                setActiveCategory("TOUT");
-              }}
-              className="mt-5 font-bold text-red-700 hover:underline"
-            >
-              {text.reset}
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={openNewItem}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-5 w-5"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nouvo Kontni
+              </button>
+            </div>
+
+            <div className="shrink-0 border-b border-gray-200 px-5 py-4">
+              <div className="relative max-w-md">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Rechèch tit, kote, kategori..."
+                  className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                />
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+                <thead className="sticky top-0 z-10 bg-gray-50">
+                  <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-4 font-semibold">Kontni</th>
+                    <th className="px-5 py-4 font-semibold">Kote</th>
+                    <th className="px-5 py-4 font-semibold">Kategori</th>
+                    <th className="px-5 py-4 font-semibold">Dat</th>
+                    <th className="px-5 py-4 font-semibold">Estati</th>
+                    <th className="px-5 py-4 text-right font-semibold">Aksyon</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-gray-100">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-12 text-center text-gray-500">
+                        Ap chaje kontni touris yo...
+                      </td>
+                    </tr>
+                  ) : filteredItems.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-12 text-center text-gray-500">
+                        {searchTerm
+                          ? "Pa gen kontni ki koresponn ak rechèch sa a."
+                          : "Pa gen kontni touris pou kounye a."}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredItems.map((item) => (
+                      <tr key={item.id} className="transition hover:bg-gray-50">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.title}
+                                className="h-12 w-12 shrink-0 rounded-lg border border-gray-200 object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-400">
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.7"
+                                  className="h-6 w-6"
+                                >
+                                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                                  <circle cx="8.5" cy="9" r="1.5" />
+                                  <path d="m21 15-5-5L5 20" />
+                                </svg>
+                              </div>
+                            )}
+
+                            <div className="max-w-xs">
+                              <p className="font-semibold text-gray-900">
+                                {item.title}
+                              </p>
+                              <p className="mt-1 line-clamp-1 text-xs text-gray-500">
+                                {item.description || "Pa gen deskripsyon"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-4 text-gray-700">
+                          {item.location}
+                        </td>
+
+                        <td className="px-5 py-4 text-gray-600">
+                          {item.category}
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4 text-gray-600">
+                          {formatDate(item.createdAt)}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                              item.status === "Pibliye"
+                                ? "bg-green-50 text-green-700"
+                                : "bg-orange-50 text-orange-700"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <div className="flex items-center justify-end gap-3">
+                            <button
+                              type="button"
+                              onClick={() => editItem(item)}
+                              title="Modifye kontni"
+                              className="rounded-md p-2 text-red-600 transition hover:bg-red-50"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                className="h-5 w-5"
+                              >
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                              </svg>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => deleteItem(item.id)}
+                              title="Efase kontni"
+                              className="rounded-md p-2 text-red-600 transition hover:bg-red-50"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                className="h-5 w-5"
+                              >
+                                <path d="M3 6h18" />
+                                <path d="M8 6V4h8v2" />
+                                <path d="m19 6-1 14H6L5 6" />
+                                <path d="M10 11v5M14 11v5" />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between border-t border-gray-200 bg-white px-5 py-3 text-xs text-gray-500">
+              <span>{filteredItems.length} kontni touris</span>
+              <span>HTIME — Konekte Ak Ayiti</span>
+            </div>
+          </section>
         )}
-      </section>
+      </div>
     </main>
   );
 }
-
